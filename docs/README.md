@@ -18,3 +18,6 @@
 | 문서 | 적용 범위 |
 | --- | --- |
 | [하루의 이야기 제품 개요와 주요 결정](product/brief.md) | 서비스 컨셉, 확정된 제품 방향, 데스크톱 UI 기준, 내부 MVP 제안과 미결정 사항 |
+| [MVP 요구사항 기준안](product/mvp-requirements.md) | 기능·비기능 요구사항, 우선순위, 화면·흐름 및 BDD 인수 기준 |
+| [미결정 사항](decisions/open-questions.md) | 정책 선택지·추천·영향 범위 및 결정 게이트 |
+| [결정 기록](decisions/decision-log.md) | 개발 저장소에서 신규 확정된 사용자 결정 |
