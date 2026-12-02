@@ -22,3 +22,5 @@
 | [MVP 요구사항 최종 검토 기록](product/mvp-requirements-review.md) | 정합성 검토 발견 사항·추천 및 해결·승인 이력(요구사항 SSOT 아님) |
 | [미결정 사항](decisions/open-questions.md) | 정책 선택지·추천·영향 범위 및 결정 게이트 |
 | [결정 기록](decisions/decision-log.md) | 개발 저장소에서 신규 확정된 사용자 결정 |
+| [MVP 개발 실행 계획](delivery/mvp-development-plan.md) | 개발 단계·공수·기술 검증·인수 전략(D-094 승인) |
+| [MVP Feature Backlog](delivery/feature-backlog.md) | 승인된 실행 계획의 기능 분해·의존성·요구사항 추적성·Feature 진행 상태 |
