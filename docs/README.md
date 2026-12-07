@@ -19,6 +19,7 @@
 | --- | --- |
 | [하루의 이야기 제품 개요와 주요 결정](product/brief.md) | 서비스 컨셉, 확정된 제품 방향, 데스크톱 UI 기준, 내부 MVP 제안과 미결정 사항 |
 | [MVP 요구사항 Baseline](product/mvp-requirements.md) | MVP-BL-001 승인 범위, 기능·비기능 요구사항, 우선순위, 화면·흐름 및 BDD 인수 기준(SSOT) |
+| [M1/F02 공통 도메인 규칙](product/domain-rules.md) | C01~C10 공통 계약, 결정 게이트 및 최초 로컬 일기 인수 조건 |
 | [MVP 요구사항 최종 검토 기록](product/mvp-requirements-review.md) | 정합성 검토 발견 사항·추천 및 해결·승인 이력(요구사항 SSOT 아님) |
 | [미결정 사항](decisions/open-questions.md) | 정책 선택지·추천·영향 범위 및 결정 게이트 |
 | [결정 기록](decisions/decision-log.md) | 개발 저장소에서 신규 확정된 사용자 결정 |

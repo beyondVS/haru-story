@@ -21,7 +21,7 @@
 ## 1. 근거와 범위
 
 - [제품 개요](brief.md), [저장소 README](../../README.md), [작업 지침](../../AGENTS.md), [v2 화면 19개](../design/desktop-v2/README.md), [검토 규칙](../design/desktop-v2/review-v2.md), [미결정 사항](../decisions/open-questions.md).
-- 이력 자료: `/Users/joonhoeom/Documents/Projects/HaruStory/docs/` 아래 product/mvp-requirements.md(11월 30일), product/mvp-scope.md, product/user-flows.md, decisions/decision-log.md(D-ID 출처), decisions/open-questions.md, architecture/overview.md, architecture/data-and-privacy.md, delivery/milestones.md 및 handoff/llm-development-planning-prompt.md(11월 26일 기준). 모두 접근·검토했다. 별도 첨부 사본은 확인되지 않아 지정 경로 원본 사용. 이력 문서는 수정하지 않는다.
+- 저장소 외부에서 검토한 이력 자료는 product/mvp-requirements.md(11월 30일), product/mvp-scope.md, product/user-flows.md, decisions/decision-log.md(D-ID 출처), decisions/open-questions.md, architecture/overview.md, architecture/data-and-privacy.md, delivery/milestones.md 및 handoff/llm-development-planning-prompt.md(11월 26일 기준)이다. 모두 접근·검토했다. 별도 첨부 사본은 확인되지 않아 이력 자료의 원본을 사용했다. 이력 문서는 수정하지 않는다.
 - 최초 요구사항 정제 시 HEAD b033b21, 최종 독립 검토 착수 시 HEAD 88663f2, 각 작업 시작 시 변경 없음. 기본 앱/관리자 셸·health·service_status·서버 DB 설정 및 Cargo.lock 존재 확인. 이전 문서의 디자인 미등록·Cargo.lock 없음은 현재 상태와 다르다. 구현·실행·빌드·테스트 성공은 미검증이다.
 - 최신 사용자 지시 > 확정 결정 > v2 명시 검토 규칙 > 시각 시안 > 과거 제안. 샘플 가격·수량·보관기간·인증은 정책이 아니다.
 - 개발자 2명 × 하루 약 2시간, Codex, 경량 SDD/BDD, 기존 모노레포·스택 유지. 핵심은 기록→다시 읽기→선택→생성→보관. 별도 구현·상세 설계·일정 확정 없음.
