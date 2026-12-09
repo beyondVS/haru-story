@@ -11,3 +11,9 @@ pub(crate) fn verify(label: &str, condition: bool) -> Result {
     }
     Ok(())
 }
+
+pub(crate) fn verify_step(report: &mut impl FnMut(&str), label: &str, condition: bool) -> Result {
+    verify(label, condition)?;
+    report(label);
+    Ok(())
+}

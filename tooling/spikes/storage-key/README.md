@@ -30,15 +30,35 @@ cargo run --locked --offline --manifest-path tooling/spikes/storage-key/Cargo.to
 .\tooling\spikes\storage-key\target\debug\haru-storage-spike.exe all
 ```
 
-터미널에 OS와 아키텍처, 각 항목의 판정과 최종 합계가 표시된다. 실제 실패 시 해당 단계와 오류 메시지를 표시하고 종료 코드 1을 반환한다. 정상 종료 시 합성 자료는 임시 디렉터리에서 정리된다. S03은 자식 프로세스가 실패해도 해당 실행에서 만든 테스트 키 삭제를 시도하며, 삭제 성공 후 조회 실패까지 확인한다.
+터미널에 OS와 아키텍처, 단계별 `PASS`·`FAIL`, S01~S03의 최종 합계가 표시된다. 실제 실패 시 오류를 출력하고 종료 코드 1을 반환한다. 정상 종료 시 합성 자료는 임시 디렉터리에서 정리된다. S03은 자식 프로세스가 실패해도 해당 실행에서 만든 테스트 키 삭제를 시도하며, 삭제 성공 후 조회 실패까지 확인한다.
 
 ```text
 하루 이야기 저장·키 검증 (Windows x86_64)
-S01 통과 | 암호화 DB | 재열람 · 키 오류 거부 · 기존 기록 보존 (SQLCipher 4.20.0 community)
-S02 통과 | 암호화 이미지 | 정상 복호화 · 변조 거부 · 기존 이미지와 참조 보존
-S03 통과 | OS 키 저장소 | 재실행 후 키 조회 · 키 누락 거부 · 기존 DB 보존
+S01 암호화 DB
+  PASS 암호화 DB 생성 (SQLCipher 4.20.0 community)
+  PASS 재실행 후 정상 키로 기록 조회
+  PASS 키 없는 DB 조회 거부
+  PASS 틀린 키로 DB 조회 거부
+  PASS 중복 키로 쓰기 오류 유도
+  PASS 쓰기 오류 후 마지막 커밋 보존
+S02 암호화 이미지
+  PASS 복호화한 PNG와 원본 일치
+  PASS 틀린 이미지 키 거부
+  PASS 변조된 암호문 거부
+  PASS 교체 이미지 준비 후 참조 갱신 오류 확인
+  PASS DB 재열람 후 기존 이미지 참조 유지
+  PASS 교체 실패 후 기존 이미지 조회
+S03 OS 키 저장소
+  PASS 실험용 DB와 OS 키 저장
+  PASS 재실행 후 OS 키 저장소에서 같은 키 조회
+  PASS 조회한 키로 기존 DB 열기
+  PASS 테스트 키 삭제 후 조회 거부
+  PASS 키 누락 후 기존 DB 파일 보존
+  PASS 보존된 DB에서 기존 기록 조회
 결과 | 통과 3개, 실패 0개
 ```
+
+이전 CLI에서 S01의 틀린 키 시나리오는 SQLCipher의 `hmac check failed for pgno=1` 및 페이지 복호화 오류를 표시했다. 해당 읽기에서 `SQLITE_NOTADB`를 반환하면 의도한 거부로 판정한다. 현재 CLI는 이 검증이 통과하면 `PASS`만 표시하고, 자식 프로세스가 실제로 실패하면 원본 진단을 `FAIL`에 포함한다. [SQLCipher 페이지 무결성 검사](https://www.zetetic.net/sqlcipher/design/)
 
 ## 플랫폼별 재현 방법
 

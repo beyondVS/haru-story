@@ -1,7 +1,7 @@
 use std::{
     env,
     ffi::OsStr,
-    io,
+    io::{self, Write},
     path::Path,
     process::{Command, ExitCode},
 };
@@ -14,7 +14,8 @@ use haru_storage_spike::{
 
 fn run_child(args: &[&OsStr]) -> Result {
     let output = Command::new(env::current_exe()?).args(args).output()?;
-    // 정상적으로 거부된 키의 SQLCipher 로그는 숨기고, 실패한 자식의 진단은 보존한다.
+    // 자식의 단계별 결과를 보여준다. 예상한 키 거부 진단은 성공 결과와 섞지 않는다.
+    io::stdout().write_all(&output.stdout)?;
     if !output.status.success() {
         let detail = String::from_utf8_lossy(&output.stderr);
         return Err(io::Error::other(format!(
@@ -27,39 +28,43 @@ fn run_child(args: &[&OsStr]) -> Result {
     Ok(())
 }
 
-fn run_sqlite(workspace: &Path) -> Result<String> {
+fn pass(label: &str) {
+    println!("  PASS {label}");
+}
+
+fn run_sqlite(workspace: &Path) -> Result {
     let path = workspace.join("diary.db");
     let version = sqlite::prepare(&path)?;
+    pass(&format!("암호화 DB 생성 (SQLCipher {version})"));
     run_child(&[OsStr::new("__db-reopen"), path.as_os_str()])?;
     sqlite::simulate_failed_save(&path)?;
+    pass("중복 키로 쓰기 오류 유도");
     run_child(&[OsStr::new("__db-committed"), path.as_os_str()])?;
-    Ok(format!(
-        "재열람 · 키 오류 거부 · 기존 기록 보존 (SQLCipher {version})"
-    ))
+    pass("쓰기 오류 후 마지막 커밋 보존");
+    Ok(())
 }
 
-fn run_images(workspace: &Path) -> Result<String> {
-    images::run(workspace)?;
-    Ok("정상 복호화 · 변조 거부 · 기존 이미지와 참조 보존".into())
+fn run_images(workspace: &Path) -> Result {
+    images::run_with_report(workspace, &mut pass)
 }
 
-fn run_key_store(workspace: &Path) -> Result<String> {
+fn run_key_store(workspace: &Path) -> Result {
     let account = workspace
         .file_name()
         .and_then(OsStr::to_str)
         .ok_or_else(|| io::Error::other("임시 디렉터리 식별자가 UTF-8이 아닙니다."))?;
     let diary = workspace.join("keyed-diary.db");
     key_store::prepare(&SystemKeyStore, account, &diary)?;
+    pass("실험용 DB와 OS 키 저장");
     let reopened = run_child(&[
         OsStr::new("__key-reopen"),
         OsStr::new(account),
         diary.as_os_str(),
     ]);
     // 자식 실행에 실패해도 이번 실행이 만든 키는 정리한다.
-    let cleaned_up = key_store::remove_key_and_verify(&SystemKeyStore, account, &diary);
-    cleaned_up?;
-    reopened?;
-    Ok("재실행 후 키 조회 · 키 누락 거부 · 기존 DB 보존".into())
+    let cleaned_up =
+        key_store::remove_key_and_verify_with_report(&SystemKeyStore, account, &diary, &mut pass);
+    cleaned_up.and(reopened)
 }
 
 fn run() -> Result<bool> {
@@ -67,7 +72,7 @@ fn run() -> Result<bool> {
     let words: Vec<_> = args.iter().map(|arg| arg.to_str()).collect();
     match words.as_slice() {
         [Some("__db-reopen"), _] => {
-            sqlite::verify_reopened(Path::new(&args[1]))?;
+            sqlite::verify_reopened_with_report(Path::new(&args[1]), &mut pass)?;
             return Ok(true);
         }
         [Some("__db-committed"), _] => {
@@ -75,7 +80,12 @@ fn run() -> Result<bool> {
             return Ok(true);
         }
         [Some("__key-reopen"), Some(account), _] => {
-            key_store::verify_reopened(&SystemKeyStore, account, Path::new(&args[2]))?;
+            key_store::verify_reopened_with_report(
+                &SystemKeyStore,
+                account,
+                Path::new(&args[2]),
+                &mut pass,
+            )?;
             return Ok(true);
         }
         _ => (),
@@ -98,7 +108,7 @@ fn run() -> Result<bool> {
         "하루 이야기 저장·키 검증 ({platform} {})",
         env::consts::ARCH
     );
-    let cases: [(&str, &str, fn(&Path) -> Result<String>); 3] = [
+    let cases: [(&str, &str, fn(&Path) -> Result); 3] = [
         ("s01", "암호화 DB", run_sqlite),
         ("s02", "암호화 이미지", run_images),
         ("s03", "OS 키 저장소", run_key_store),
@@ -108,15 +118,12 @@ fn run() -> Result<bool> {
         if selection != "all" && selection != id {
             continue;
         }
-        let id = id.to_uppercase();
+        println!("{} {title}", id.to_uppercase());
         match scenario(workspace.path()) {
-            Ok(detail) => {
-                passed += 1;
-                println!("{id} 통과 | {title} | {detail}");
-            }
+            Ok(()) => passed += 1,
             Err(error) => {
                 failed += 1;
-                println!("{id} 실패 | {title} | {error}");
+                println!("  FAIL {error}");
             }
         }
     }

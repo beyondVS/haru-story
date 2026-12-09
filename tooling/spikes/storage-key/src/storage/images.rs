@@ -6,7 +6,7 @@ use aes_gcm::{
 };
 use rusqlite::ErrorCode;
 
-use crate::{storage::sqlite, verify, Result};
+use crate::{storage::sqlite, verify_step, Result};
 
 const PNG: &[u8] = &[
     137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1, 8, 4, 0,
@@ -35,6 +35,10 @@ fn decrypt(cipher: &Aes256Gcm, stored: &[u8]) -> Result<Vec<u8>> {
 
 /// 합성 이미지 복호화와 참조 갱신 실패 후 기존 파일 보존을 검증한다.
 pub fn run(workspace: &Path) -> Result {
+    run_with_report(workspace, &mut |_| {})
+}
+
+pub fn run_with_report(workspace: &Path, report: &mut impl FnMut(&str)) -> Result {
     let index = workspace.join("images.db");
     let original_path = workspace.join("original.enc");
     let pending_path = workspace.join("replacement.pending");
@@ -47,21 +51,24 @@ pub fn run(workspace: &Path) -> Result {
             .execute_batch("CREATE TABLE image (id INTEGER PRIMARY KEY, file TEXT NOT NULL);")?;
         connection.execute("INSERT INTO image VALUES (1, 'original.enc')", [])?;
         let encrypted = fs::read(&original_path)?;
-        verify(
-            "복호화한 PNG가 원본과 일치해야 합니다.",
+        verify_step(
+            report,
+            "복호화한 PNG와 원본 일치",
             decrypt(&cipher, &encrypted)? == PNG,
         )?;
         let wrong_cipher = Aes256Gcm::new(&Aes256Gcm::generate_key(&mut OsRng));
-        verify(
-            "틀린 이미지 키는 거부돼야 합니다.",
+        verify_step(
+            report,
+            "틀린 이미지 키 거부",
             decrypt(&wrong_cipher, &encrypted).is_err(),
         )?;
         let mut tampered = encrypted;
         *tampered
             .last_mut()
             .ok_or_else(|| io::Error::other("암호문이 비어 있습니다."))? ^= 1;
-        verify(
-            "변조된 암호문은 거부돼야 합니다.",
+        verify_step(
+            report,
+            "변조된 암호문 거부",
             decrypt(&cipher, &tampered).is_err(),
         )?;
 
@@ -74,8 +81,9 @@ pub fn run(workspace: &Path) -> Result {
         )?;
         let failure =
             transaction.execute("INSERT INTO image VALUES (1, 'replacement.pending')", []);
-        verify(
-            "교체 파일을 준비한 뒤 참조 트랜잭션 실패가 확인돼야 합니다.",
+        verify_step(
+            report,
+            "교체 이미지 준비 후 참조 갱신 오류 확인",
             matches!(failure, Err(error) if error.sqlite_error_code() == Some(ErrorCode::ConstraintViolation)),
         )?;
     }
@@ -83,12 +91,14 @@ pub fn run(workspace: &Path) -> Result {
     let connection = sqlite::open_encrypted(&index, sqlite::TEST_KEY)?;
     let reference: String =
         connection.query_row("SELECT file FROM image WHERE id = 1", [], |row| row.get(0))?;
-    verify(
-        "DB를 다시 열었을 때 기존 이미지를 참조해야 합니다.",
+    verify_step(
+        report,
+        "DB 재열람 후 기존 이미지 참조 유지",
         reference == "original.enc",
     )?;
-    verify(
-        "교체 실패 후에도 기존 이미지를 읽을 수 있어야 합니다.",
+    verify_step(
+        report,
+        "교체 실패 후 기존 이미지 조회",
         decrypt(&cipher, &fs::read(workspace.join(reference))?)? == PNG,
     )
 }

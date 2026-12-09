@@ -1,6 +1,6 @@
 use std::{fs, io, path::Path};
 
-use crate::{storage::sqlite, verify, Result};
+use crate::{storage::sqlite, verify_step, Result};
 
 /// 재실행 단계에서 같은 계정으로 조회할 수 있는 실험용 OS 키 저장소 계약이다.
 pub trait KeyStore {
@@ -37,32 +37,56 @@ pub fn prepare(store: &impl KeyStore, account: &str, diary: &Path) -> Result {
 
 /// OS 저장소에서 얻은 키로 기존 일기를 실제로 복호화했는지 확인한다.
 pub fn verify_reopened(store: &impl KeyStore, account: &str, diary: &Path) -> Result {
+    verify_reopened_with_report(store, account, diary, &mut |_| {})
+}
+
+pub fn verify_reopened_with_report(
+    store: &impl KeyStore,
+    account: &str,
+    diary: &Path,
+    report: &mut impl FnMut(&str),
+) -> Result {
     let key = store.read(account)?;
-    verify(
-        "저장했던 합성 키와 다시 읽은 키가 일치해야 합니다.",
+    verify_step(
+        report,
+        "재실행 후 OS 키 저장소에서 같은 키 조회",
         key == sqlite::TEST_KEY.as_bytes(),
     )?;
-    verify(
-        "저장소에서 읽은 키로 기존 일기를 열 수 있어야 합니다.",
+    verify_step(
+        report,
+        "조회한 키로 기존 DB 열기",
         sqlite::read_diary_with_key(diary, std::str::from_utf8(&key)?)?,
     )
 }
 
 /// 키에 접근할 수 없는 경로에서도 기존 DB를 보존하고 실험용 키를 정리하는지 확인한다.
 pub fn remove_key_and_verify(store: &impl KeyStore, account: &str, diary: &Path) -> Result {
+    remove_key_and_verify_with_report(store, account, diary, &mut |_| {})
+}
+
+pub fn remove_key_and_verify_with_report(
+    store: &impl KeyStore,
+    account: &str,
+    diary: &Path,
+    report: &mut impl FnMut(&str),
+) -> Result {
     // DB 스냅샷 읽기에 실패해도 자격 증명은 정리한다.
     let before = fs::read(diary);
     store.delete(account)?;
     let missing_key = verify_reopened(store, account, diary);
-    verify(
-        "실험용 키를 삭제한 뒤 조회 결과가 키 누락이어야 합니다.",
+    verify_step(
+        report,
+        "테스트 키 삭제 후 조회 거부",
         matches!(missing_key, Err(error) if error.downcast_ref::<io::Error>().is_some_and(|error| error.kind() == io::ErrorKind::NotFound)),
     )?;
-    verify(
-        "키가 없어도 기존 DB 파일을 보존해야 합니다.",
+    verify_step(
+        report,
+        "키 누락 후 기존 DB 파일 보존",
         fs::read(diary)? == before?,
     )?;
-    sqlite::verify_committed(diary)
+    sqlite::verify_committed(diary)?;
+    report("보존된 DB에서 기존 기록 조회");
+    Ok(())
 }
 
 #[cfg(windows)]

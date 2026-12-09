@@ -2,7 +2,7 @@ use std::{io, path::Path};
 
 use rusqlite::{params, Connection, ErrorCode, OpenFlags};
 
-use crate::{verify, Result};
+use crate::{verify, verify_step, Result};
 
 pub(crate) const TEST_KEY: &str = "haru-spike-synthetic-db-key";
 const BODY: &str = "합성 일기";
@@ -39,13 +39,15 @@ pub fn prepare(path: &Path) -> Result<String> {
 
 /// 앱을 다시 실행한 뒤 기존 DB를 정상 키로 읽고 키가 없거나 틀리면 거부하는지 확인한다.
 pub fn verify_reopened(path: &Path) -> Result {
+    verify_reopened_with_report(path, &mut |_| {})
+}
+
+pub fn verify_reopened_with_report(path: &Path, report: &mut impl FnMut(&str)) -> Result {
     verify_committed(path)?;
+    report("재실행 후 정상 키로 기록 조회");
     for (key, label) in [
-        (None, "키 없는 DB 읽기가 암호화 오류로 거부돼야 합니다."),
-        (
-            Some("different-synthetic-key"),
-            "틀린 키로 DB 읽기가 암호화 오류로 거부돼야 합니다.",
-        ),
+        (None, "키 없는 DB 조회 거부"),
+        (Some("different-synthetic-key"), "틀린 키로 DB 조회 거부"),
     ] {
         let connection = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
         if let Some(key) = key {
@@ -55,7 +57,8 @@ pub fn verify_reopened(path: &Path) -> Result {
         let read = connection.query_row("SELECT body FROM diary WHERE id = 1", [], |row| {
             row.get::<_, String>(0)
         });
-        verify(
+        verify_step(
+            report,
             label,
             matches!(read, Err(error) if error.sqlite_error_code() == Some(ErrorCode::NotADatabase)),
         )?;
