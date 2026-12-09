@@ -89,61 +89,62 @@ Android Keystore 키는 앱 프로세스로 내보낼 수 없으므로, Android 
 
 ## SQLCipher와 SQLite3 Multiple Ciphers 비교
 
-**이 스파이크의 기본 구성은 SQLCipher Community Edition과 `rusqlite`의 `bundled-sqlcipher-vendored-openssl`이다.** 같은 `Cargo.lock`으로 빌드할 소스를 고정하고, 앱 배포 시 외부 OpenSSL DLL을 따로 관리할 필요를 줄인다. 첫 빌드 시간과 네이티브 Perl 같은 빌드 도구가 필요한 점은 이 구성의 비용이다. SQLite3MC는 SQLCipher의 빌드·배포·호환성 문제가 해결되지 않을 때 비교할 대안이다.
+**기본 선택은 SQLCipher Community Edition이다.** 현재 스파이크는 `rusqlite`의 `bundled-sqlcipher-vendored-openssl`로 빌드한다. Windows x64 Rust CLI에서 SQLCipher 4.20.0 Community로 S01을 통과했고, 빌드 로그와 실행 파일의 DLL 목록에서 SQLCipher·OpenSSL의 정적 링크를 확인했다. SQLite3MC는 Windows CLI의 ChaCha20 예비 실험까지 수행했다. Tauri 배포본과 SQLite3MC의 Rust 연결은 후속 검증 대상이다.
 
-### 암호화 구현과 DB 파일 형식
+### 암호화와 파일 형식
 
-| 항목 | SQLCipher | SQLite3 Multiple Ciphers (SQLite3MC) |
+두 엔진의 소스 빌드에는 대상용 C 컴파일러와 링커가 필요하다. SQLite3MC의 기본 C 소스 빌드에는 OpenSSL과 Perl이 필요 없으며, ICU는 선택 사항이다.
+
+| 항목 | SQLCipher Community Edition | SQLite3 Multiple Ciphers (SQLite3MC) |
 | --- | --- | --- |
-| 암호화 연산 | SQLCipher가 SQLite 페이지의 암호화와 무결성 검사를 관리한다. AES·HMAC 연산은 선택한 암호화 라이브러리(OpenSSL, Apple Security Framework 등)가 수행한다. | ChaCha20-Poly1305와 SQLCipher 호환 모드 등의 연산 구현을 C 소스에 포함한다. SQLite3MC 자체의 빌드에는 OpenSSL이나 Perl이 필요 없다. |
-| Rust 연결 | `rusqlite`에서 번들 빌드 또는 이미 빌드된 SQLCipher에 연결할 수 있다. | `sqlite3mc-src`는 C 소스와 헤더를 제공한다. `rusqlite`에 연결하려면 C 소스의 컴파일과 링크를 별도로 구성해야 한다. |
-| DB 파일 호환성 | 같은 SQLCipher 파일 형식과 암호화 설정으로 다른 OS에서도 DB를 열 수 있는지 확인한다. | SQLCipher 4 파일 호환에는 SQLite3MC의 `sqlcipher` 모드, `legacy=4`, 원본과 일치하는 페이지 크기·키 파생 설정이 필요하다. 이전 CLI 실험은 `chacha20` 모드였으므로 SQLCipher로 그 파일을 직접 열 수 없다. |
+| 페이지 암호화 | SQLCipher 4는 AES-256-CBC와 페이지 HMAC을 사용한다. OpenSSL이나 Apple CommonCrypto가 암호화 연산을 맡는다. | ChaCha20-Poly1305와 SQLCipher 호환 모드 등의 암호화 구현을 C 소스에 포함한다. |
+| Rust 연결 | `rusqlite`에서 SQLCipher를 번들 빌드하거나 미리 빌드된 라이브러리에 링크한다. | `sqlite3mc-src`는 통합 C 소스와 헤더를 제공한다. `rusqlite`에서 사용할 라이브러리의 빌드와 링크를 구성한다. |
+| SQLCipher 4 DB | 원본의 키와 암호화 설정으로 연다. | 키 설정 전에 `sqlcipher` 모드와 `legacy=4` 프리셋을 적용한다. |
 
-SQLite3MC의 `sqlcipher`는 **DB 파일 호환 모드**이고, 아래 `rusqlite`의 `sqlcipher`는 **외부 SQLCipher 라이브러리에 연결하는 Cargo 기능**이다. 두 기능의 이름이 같아도 설정하는 대상이 다르다.
+`rusqlite`의 `sqlcipher`는 **외부 Zetetic SQLCipher에 링크하는 Cargo 기능**이다. SQLite3MC의 `sqlcipher`는 **DB 파일 호환 모드**다. SQLCipher 4 기본값을 바꾼 DB는 프리셋을 적용한 뒤 원본의 페이지 크기, KDF, HMAC, 평문 헤더와 필요한 salt 설정을 맞춘다. 예비 실험에 사용한 ChaCha20은 SQLite3MC의 별도 DB 형식이다. [SQLCipher 설계](https://www.zetetic.net/sqlcipher/design/) · [SQLite3MC 암호화 방식](https://utelle.github.io/SQLite3MultipleCiphers/docs/ciphers/cipher_overview/) · [SQLCipher 호환 설정](https://utelle.github.io/SQLite3MultipleCiphers/docs/ciphers/cipher_sqlcipher/) · [sqlite3mc-src](https://docs.rs/sqlite3mc-src/latest/sqlite3mc_src/)
 
-[SQLCipher 설계](https://www.zetetic.net/sqlcipher/design/) · [SQLite3MC 암호화 방식](https://utelle.github.io/SQLite3MultipleCiphers/docs/ciphers/cipher_overview/) · [SQLite3MC의 SQLCipher 호환 모드](https://utelle.github.io/SQLite3MultipleCiphers/docs/ciphers/cipher_sqlcipher/) · [sqlite3mc-src 문서](https://docs.rs/sqlite3mc-src/latest/sqlite3mc_src/)
+### 빌드와 배포
 
-### Windows의 SQLCipher 빌드 의존성
+Cargo는 Rust 바인딩 `libsqlite3-sys`와 선택한 기능에 필요한 소스 크레이트를 받는다. 현재 [Cargo.lock](Cargo.lock)은 `sqlcipher-src`와 `openssl-src`로 SQLCipher 4.20.0 및 OpenSSL 3.6.3 소스를 고정한다. `cargo build --locked`를 실행하면 빌드 스크립트가 대상 OS와 CPU에 맞는 네이티브 라이브러리를 컴파일한다.
 
-세 이름은 [Cargo.toml](Cargo.toml)의 `rusqlite` 의존성에 지정하는 Cargo 기능(`features`)이다.
-
-| `rusqlite` 기능 | Cargo가 소스에서 빌드하는 것 | 프로젝트가 별도로 준비하는 것 |
+| Windows용 `rusqlite` 기능 | 대상용으로 컴파일하는 C 소스 | 빌드에 별도로 준비할 것 |
 | --- | --- | --- |
-| `bundled-sqlcipher-vendored-openssl` | SQLCipher와 OpenSSL | MSVC 등 네이티브 빌드 도구와 Perl. 이 실험의 Strawberry Perl은 OpenSSL을 빌드할 때만 필요하다. |
-| `bundled-sqlcipher` | SQLCipher | Windows에서 대상 CPU와 MSVC 툴체인에 맞는 OpenSSL 개발 라이브러리와 헤더. 미리 빌드된 OpenSSL을 사용하면 이 단계에서 Perl이 필요 없다. |
-| `sqlcipher` | 해당 없음. 미리 빌드된 SQLCipher에 링크한다. | 대상에 맞게 미리 빌드한 SQLCipher 네이티브 라이브러리. 호환 배포본이 없다면 별도로 빌드한다. |
+| `bundled-sqlcipher-vendored-openssl` (현재 구성) | SQLCipher와 OpenSSL | MSVC 도구와 OpenSSL 소스 빌드용 네이티브 Perl |
+| `bundled-sqlcipher` | SQLCipher | MSVC 도구, 대상용 OpenSSL 헤더와 임포트 라이브러리 |
+| `sqlcipher` | 없음 | 대상용으로 미리 빌드된 SQLCipher 라이브러리와 Rust 링크 도구 |
 
-- **외부 OpenSSL에 링크할 때** `bundled-sqlcipher`는 Windows에서 `OPENSSL_DIR` 또는 `OPENSSL_LIB_DIR`와 `OPENSSL_INCLUDE_DIR`로 라이브러리와 헤더를 찾을 수 있다. 현재 `libsqlite3-sys` 0.40.0은 이 경로에서 `libcrypto`에 동적 링크하므로 호환되는 DLL을 배포해야 한다. macOS에서 OpenSSL을 지정하지 않은 구성은 시스템 Security Framework를 사용할 수 있다.
-- **외부 SQLCipher에 링크할 때** `sqlcipher` 기능이 가져오는 것은 Rust 바인딩이다. SQLCipher 소스·라이브러리와 OpenSSL은 별도로 준비한다. Windows 동적 링크에서는 앱 빌드에 SQLCipher 임포트 라이브러리(`.lib`), 앱 배포에 SQLCipher DLL이 필요하다. SQLCipher DLL이 OpenSSL에 동적 링크돼 있으면 호환되는 `libcrypto` DLL도 배포한다. 라이브러리·헤더 위치는 `SQLCIPHER_LIB_DIR`와 `SQLCIPHER_INCLUDE_DIR`로 지정할 수 있고, 호환되는 정적 SQLCipher 라이브러리가 있으면 `SQLCIPHER_STATIC=1`로 정적 링크를 요청할 수 있다.
+- **외부 OpenSSL**은 `OPENSSL_DIR` 또는 `OPENSSL_LIB_DIR`와 `OPENSSL_INCLUDE_DIR`로 지정한다. `libsqlite3-sys` 0.40.0의 이 Windows 경로는 `libcrypto`에 동적 링크하므로 호환 DLL을 배포한다. 미리 빌드된 OpenSSL을 링크하는 단계에는 Perl이 필요 없다. Apple 호스트와 타깃에서 `bundled-sqlcipher`가 OpenSSL을 선택하지 않으면 CommonCrypto 경로를 사용한다.
+- **외부 SQLCipher**는 `SQLCIPHER_LIB_DIR`와 필요시 `SQLCIPHER_INCLUDE_DIR`로 지정한다. Windows 동적 링크에는 빌드 시 임포트 라이브러리, 실행 시 SQLCipher DLL과 그 DLL의 런타임 의존성이 필요하다. 정적 라이브러리의 경우 `SQLCIPHER_STATIC=1`로 정적 링크를 요청하고 실제 링크 결과를 확인한다.
+- **SQLite3MC v2.7.1**의 비-ICU Windows x86·x64 ZIP에는 CLI, DLL, 임포트 라이브러리가 있다. 정적 링크 경로는 통합 C 소스로 대상용 라이브러리를 빌드한다. Android AAR은 SQLite Android Bindings용이다. macOS·iOS용 사전 빌드 파일은 이 릴리스에서 확인되지 않았다.
 
-[rusqlite 0.43.0 기능 목록](https://docs.rs/crate/rusqlite/0.43.0/features) · [rusqlite 빌드 문서](https://github.com/rusqlite/rusqlite#notes-on-building-rusqlite-and-libsqlite3-sys) · [libsqlite3-sys 0.40.0 빌드 코드](https://docs.rs/crate/libsqlite3-sys/0.40.0/source/build.rs)
+[rusqlite 기능 목록](https://docs.rs/crate/rusqlite/0.43.0/features) · [libsqlite3-sys 빌드 코드](https://github.com/rusqlite/rusqlite/blob/v0.43.0/libsqlite3-sys/build.rs) · [OpenSSL 번들 빌드](https://docs.rs/openssl/latest/openssl/#vendored) · [SQLite3MC v2.7.1 배포본](https://github.com/utelle/SQLite3MultipleCiphers/releases/tag/v2.7.1)
 
-### 멀티플랫폼 빌드와 버전 확인
+보안 업데이트는 번들 소스의 잠금 버전 또는 외부 라이브러리의 배포 버전을 갱신하고 대상별로 다시 빌드해 반영한다. SQLCipher는 키 설정 후 `cipher_version`, `cipher_provider`, 제공자가 버전을 보고하는 경우 `cipher_provider_version`을 기록한다. 현재 S01 출력은 엔진 버전만 기록한다. SQLite3MC의 엔진 버전은 `sqlite3mc_version()`으로 확인한다. [SQLCipher PRAGMA](https://www.zetetic.net/sqlcipher/sqlcipher-api/#pragma-cipher_provider_version) · [SQLite3MC 버전 조회](https://utelle.github.io/SQLite3MultipleCiphers/docs/configuration/config_sql_functions/#function-sqlite3mc_version)
 
-- **번들 방식**은 [Cargo.lock](Cargo.lock)의 `openssl-src 300.6.1+3.6.3`으로 현재 OpenSSL **3.6.3 소스**를 고정한다. Windows x64, macOS ARM64 등 각 대상에서 `cargo build --locked`로 그 대상에서 사용할 바이너리를 컴파일한다. 번들 OpenSSL의 보안 업데이트는 잠금 파일을 갱신하고 배포 대상을 다시 빌드해 반영한다. [Cargo의 `--locked` 옵션](https://doc.rust-lang.org/cargo/commands/cargo-build.html#option-cargo-build---locked)
-- **외부 OpenSSL 방식**은 대상별로 같은 릴리스의 호환 라이브러리를 준비하고, 실제 배포 DLL 버전도 함께 관리한다. OpenSSL 3.0 이후 메이저 버전이 달라지면 API·ABI 호환성이 보장되지 않는다. 이것은 앱과 네이티브 라이브러리의 호환성 문제다. DB 파일 호환성은 암호화 형식과 설정을 기준으로 따로 검증한다. [OpenSSL 버전 정책](https://www.openssl-library.org/policies/releasestrat/)
-- **실제 연결 확인**에는 키를 설정한 뒤 `PRAGMA cipher_version`, `PRAGMA cipher_provider`, `PRAGMA cipher_provider_version`을 사용한다. 현재 S01 출력에는 SQLCipher 엔진 버전만 포함된다. 잠금 파일의 OpenSSL 소스 버전과 실행 중 연결에서 확인한 암호화 라이브러리 버전은 각각 기록한다. [SQLCipher PRAGMA 문서](https://www.zetetic.net/sqlcipher/sqlcipher-api/#pragma-cipher_provider_version)
+### 유료·비공개 앱 배포
 
-### 유료 앱 배포와 라이선스
+- **SQLCipher Community Edition**은 유료·비공개 배포가 가능하다. 배포본에 해당 버전의 저작권 고지, BSD 계열 라이선스 전문과 면책 조항을 제공한다. Commercial Edition은 별도 구독이며 주문에 지정된 앱·플랫폼에 통합한 바이너리를 계약에 따라 재배포한다. [Community 배포 지침](https://www.zetetic.net/sqlcipher/community/#license) · [4.20.0 라이선스 원문](https://github.com/sqlcipher/sqlcipher/blob/v4.20.0/LICENSE.md) · [Commercial 계약](https://www.zetetic.net/sqlcipher/license/SQLCIPHER_COMMERCIAL_EDITION_LICENSE.pdf)
+- **SQLite3MC**도 유료·비공개 배포가 가능하다. MIT 저작권과 허가 고지를 포함한다. [SQLite3MC 라이선스](https://github.com/utelle/SQLite3MultipleCiphers/blob/v2.7.1/LICENSE)
+- **OpenSSL 3.6.3**을 정적 링크하거나 DLL로 동봉하는 배포본에는 Apache-2.0 전문과 적용되는 고지를 포함한다. [OpenSSL 3.6.3 라이선스](https://github.com/openssl/openssl/blob/openssl-3.6.3/LICENSE.txt)
 
-두 후보 모두 유료·비공개 앱에 사용할 수 있다. 배포할 때는 실제로 포함한 버전의 저작권 고지와 라이선스 원문을 앱의 오픈소스 라이선스 화면이나 동봉 문서에 제공한다.
+배포 전에 실제 패키지를 기준으로 Rust 바인딩, 암호화 제공자, SQLite3MC 통합 소스의 하위 구성 요소와 선택적 ICU 등 포함된 항목의 버전·고지를 확인한다. 고지는 앱의 라이선스 화면이나 배포본에 동봉한 문서에서 열람할 수 있게 한다. [SQLite3MC 통합 소스 구성 요소](https://docs.rs/sqlite3mc-src/latest/sqlite3mc_src/)
 
-- **SQLCipher Community Edition**은 BSD 계열 조건에 따라 저작권 고지, 라이선스 전문, 면책 조항을 제공한다. 유료 앱에서도 Community Edition 조건을 충족하면 Commercial Edition 구매 없이 배포할 수 있다. [Zetetic Community Edition 배포 지침](https://www.zetetic.net/sqlcipher/community/#license)
-- **SQLite3MC**는 MIT 조건에 따라 저작권과 허가 고지를 포함하고, 함께 배포되는 바인딩과 구성 요소의 라이선스도 확인한다. **OpenSSL**을 실행 파일에 링크하거나 DLL로 배포하는 경우에는 해당 OpenSSL 버전의 고지도 포함한다. [SQLite3MC 라이선스](https://github.com/utelle/SQLite3MultipleCiphers/blob/main/LICENSE) · [sqlite3mc-src 구성 요소](https://docs.rs/sqlite3mc-src/latest/sqlite3mc_src/) · [OpenSSL 라이선스](https://openssl-library.org/source/license/index.html)
+### 후속 검증과 전환 기준
 
-### 검증 상태와 후속 비교 기준
+**채택 전에는 두 가지를 우선 확인한다.**
 
-Windows에서는 **SQLCipher 4.20.0 Community를 연결한 Rust S01**이 통과했다. SQLite3MC는 **Windows CLI에서 ChaCha20으로 수행한 예비 검증**까지 확인했다. 외부 OpenSSL에 링크하는 설정, 사전 빌드 SQLCipher에 링크하는 설정, SQLite3MC의 Rust 빌드와 실제 SQLCipher DB 교차 읽기·쓰기는 미검증이다.
+1. **Windows·macOS Tauri 패키지 실행.** macOS에서 잠금 버전으로 S01을 재현한다. 두 OS의 Tauri release 빌드에서 지원 CPU별 링크 의존성을 확인한다. 개발 도구가 없는 환경에 패키지를 설치한 뒤 합성 DB를 저장하고 재실행해 읽는다. [Tauri 빌드 전제](https://v2.tauri.app/start/prerequisites/)
+2. **강제 종료 복구와 파일 보호.** 제품의 `journal_mode`, `synchronous`, `temp_store` 설정으로 커밋 전후에 프로세스를 종료한다. 마지막 커밋 보존과 미커밋 변경 소실을 확인한다. 실제 생성된 WAL·롤백 저널·임시 파일에 합성 본문이 평문으로 남는지도 검사한다.
 
-| 확인 항목 | 확인할 결과 |
-| --- | --- |
-| 빌드·배포 재현 | macOS에서 같은 `Cargo.lock`과 Rust S01로 빌드·실행하고 실제 엔진과 암호화 라이브러리 버전을 기록한다. Windows 외부 DLL 방식은 빌드 도구가 없는 환경에서 배포본 실행도 확인한다. iOS·Android 지원은 설치한 앱에서 암호화 DB를 열고 앱 재실행 후 읽는 결과로 판단한다. |
-| 비정상 종료와 저널 | 현재 S01의 제약 위반 롤백에 더해, 제품의 저널 모드에서 쓰기 중 프로세스를 종료한 뒤 마지막 커밋이 남는지 확인한다. 생성된 `-wal`, `-journal`, 디스크 임시 파일에 합성 본문이 평문으로 남는지도 확인한다. |
-| 엔진 전환과 백업 | 기존 DB를 유지해야 할 때는 복사본으로 엔진·버전·암호화 설정을 기록하고 양방향 읽기·쓰기를 검증한다. 실패 시 원본을 보존한다. 기기 독립 백업 복원은 S05에서 확인한다. |
+   SQLCipher는 일부 디스크 임시 파일이 평문일 수 있으므로 메모리 임시 저장 설정을 확인한다. SQLite3MC 2.6.0 이상은 기본 빌드에서 암호화된 DB 연결의 임시 파일을 별도 키로 암호화해 기밀성을 보호한다. [SQLCipher 파일 보호](https://www.zetetic.net/sqlcipher/design/#database-encryption-and-temporary-files) · [SQLite3MC 임시 파일](https://utelle.github.io/SQLite3MultipleCiphers/docs/architecture/arch_temp_files/)
 
-[SQLCipher 저널 설계](https://www.zetetic.net/sqlcipher/design/) · [SQLite3MC WAL 문서](https://utelle.github.io/SQLite3MultipleCiphers/docs/architecture/arch_vfs/) · [S05 복원 기준](../../../docs/architecture/overview.md#선행-검증과-상세-결정)
+**필요할 때는 다음 경로를 검증한다.**
 
-SQLite3MC를 대안으로 검토할 때는 같은 Rust S01으로 비교한다. 두 후보가 빌드·데이터 보존 기준을 모두 충족하고 성능이 선택을 좌우하는 경우, 동일한 장비와 데이터에서 첫 DB 열기 시간, 저장 시간, 파일 크기를 비교한다.
+- **iOS·Android 확장.** iOS는 Xcode SDK와 기기·시뮬레이터 타깃별 소스 링크를, Android는 NDK와 지원 ABI별 소스 링크 또는 AAR의 네이티브 심볼·패키징을 확인한다. 지원 판정은 설치한 앱에서 합성 DB를 저장하고 재실행해 읽는 결과를 기준으로 한다.
+- **SQLite3MC 전환.** 필수 대상의 빌드·배포, 데이터 보존 또는 보안 업데이트 문제가 SQLCipher 경로에서 해결되지 않으면 SQLite3MC를 비교한다. 각 엔진의 초기화·버전 조회를 사용해 Rust S01의 같은 인수 조건을 검증하고, 소스·바인딩·링크 설정의 갱신 담당을 정한다.
+- **기존 DB 인계.** 원본 엔진에서 WAL 체크포인트를 완료하고 연결을 닫은 복사본으로 양방향 쓰기와 재열기를 검증한다. 원본은 보존한다. 기기 독립 백업은 S05에서 복구 키로 다른 기기에 자료와 참조를 복원해 확인한다. [SQLite WAL 파일](https://www.sqlite.org/wal.html#the_wal_file) · [S05 복원 기준](../../../docs/architecture/overview.md#선행-검증과-상세-결정)
+
+두 후보가 필수 검증을 통과하고 성능이 선택을 좌우할 때, 같은 장비·데이터·저널 및 동기화 설정에서 첫 DB 열기 시간, 저장 시간, 파일 크기를 비교한다.
 
 ## 결과 범위
 
