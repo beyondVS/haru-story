@@ -313,12 +313,12 @@ Tauri 창에서 네 방향 표식이 있는 사진과, 오류를 재현했을 �
 
 | 항목 | Windows x64 | macOS arm64 및 교차 검증 |
 | --- | --- | --- |
-| S01–S03 | SQLCipher 4.20.0 Community에서 3개 통과 | 3개 통과, 실패 0개. 암호화 DB·이미지 재열람과 실패 시 보존, Keychain 키 재조회·삭제를 확인했다. |
-| S05 | 백업 생성, 복사본 해시 일치, 기본·별도 보관함 복원과 별도 프로세스 재조회, 실패 시 기존 자료·잠금 보존 확인 | macOS → macOS 및 Windows → macOS 복원·재조회 통과. 별도 보관함 복원과 `s05 check`의 자료·잠금 보존을 확인했다. |
-| S06 Rust | JPEG·PNG·WebP·HEIC 디코딩, 방향, 관리 사본 재열람 통과. 사본 누락 시 다른 첨부 보존 확인 | 네 형식의 방향·재열람과 PNG 사본 누락 시 나머지 세 형식의 재열람을 확인했다. |
-| S06 Tauri | WebView2에서 Vue 미리보기 네 장 로드 확인 | WKWebView에서 정상 미리보기 네 장과 방향 표식 확인. PNG 사본 누락 오류의 화면 표시는 미검증이다. |
+| S01–S03 | 3개 통과, 실패 0개. SQLCipher DB·이미지 재열람과 Windows 자격 증명 키 재조회·삭제를 확인했다. | 3개 통과, 실패 0개. 암호화 DB·이미지 재열람과 실패 시 보존, Keychain 키 재조회·삭제를 확인했다. |
+| S05 | Windows → Windows 및 macOS → Windows 복원·재조회 통과. 기본·별도 보관함과 `s05 check`의 자료·잠금 보존을 확인했다. | macOS → macOS 및 Windows → macOS 복원·재조회 통과. 별도 보관함 복원과 `s05 check`의 자료·잠금 보존을 확인했다. |
+| S06 Rust | JPEG·PNG·WebP·HEIC 디코딩, 방향, 관리 사본 재열람 통과. HEIF·HEVC 확장이 설치된 Windows 11 25H2에서 확인했다. 사본 누락 시 다른 첨부도 재열람했다. | 네 형식의 방향·재열람과 PNG 사본 누락 시 나머지 세 형식의 재열람을 확인했다. |
+| S06 Tauri | WebView2에서 정상 미리보기 네 장, PNG 누락 오류와 나머지 미리보기 세 장을 확인했다. | WKWebView에서 정상 미리보기 네 장과 방향 표식 확인. PNG 사본 누락 오류의 화면 표시는 미검증이다. |
 
-교차 복원의 미검증 항목은 macOS → Windows 역방향 복원과, Mac에 도착한 Windows 백업의 출발지 SHA-256 대조다. 환경, 명령, 관찰 결과와 재실행 내역은 [Windows 기존 검증 기록](verification/windows-existing-results.md) 및 [2026-12-13 macOS 실행 기록](verification/2026-12-13-macos-6e4747a.md)에 있다. 새 실행은 `verification/`에 날짜·OS·기준 커밋으로 식별되는 파일로 추가하고, 이 표의 최신 판정과 링크를 갱신한다.
+S05의 네 생성·복원 조합을 모두 확인했다. 실제 OS 간 전송은 양 방향의 송신본·수신본 SHA-256 대조가 남아 있다. 환경, 명령과 관찰 결과는 [2026-12-13 Windows 실행 기록](verification/2026-12-13-windows-5dbe488.md), [2026-12-13 macOS 실행 기록](verification/2026-12-13-macos-6e4747a.md), [Windows 기존 검증 기록](verification/windows-existing-results.md)에 있다. 새 실행은 `verification/`에 날짜·OS·기준 커밋으로 식별되는 파일로 추가하고 이 표를 갱신한다.
 
 실제 장치 중단·전원 손실, Tauri 제품 앱의 저장 경로, iOS·Android 빌드 및 실행은 후속 검증 범위다.
 
