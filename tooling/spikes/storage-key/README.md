@@ -2,6 +2,19 @@
 
 별도 실행 폴더의 합성 일기와 사진으로 암호화 DB, 관리 사진, OS 키 저장소, 기기 간 백업 복원과 사진 디코딩을 검증한다. Rust가 DB를 직접 열고, S06의 Vue 화면은 Rust CLI가 만든 미리보기와 오류를 표시한다.
 
+## OS별 구현 경로
+
+Windows와 macOS는 [Rust CLI](src/main.rs)를 공유한다. CLI에서 OS별 API를 호출하는 부분은 S03의 키 저장소와 S06의 HEIC 디코더다. 빌드에 필요한 도구는 [CLI 준비 절차](#cli)를 따른다.
+
+| 항목 | 공통 처리 | Windows | macOS |
+| --- | --- | --- | --- |
+| S01 암호화 DB | [`storage::sqlite`](src/storage/sqlite.rs)가 `rusqlite`로 합성 DB를 쓰고, 새 프로세스에서 재열람과 트랜잭션 실패 후 보존을 확인한다. | 번들 SQLCipher·OpenSSL | 번들 SQLCipher·OpenSSL |
+| S02 암호화 이미지 | [`storage::images::run_with_report`](src/storage/images.rs)가 AES-256-GCM으로 이미지를 암호화하고, SQLCipher DB의 참조와 교체 실패 후 보존을 검증한다. | 공통 Rust 경로 | 공통 Rust 경로 |
+| S03 OS 키 저장소 | [`key_store::SystemKeyStore`](src/key_store.rs)를 통해 키를 저장하고 새 프로세스에서 DB를 연 뒤 키를 삭제한다. | Windows 자격 증명 관리자 API `CredWriteW`, `CredReadW`, `CredDeleteW` | `security-framework`를 통한 macOS Keychain |
+| S05 백업·복원 | [`storage::backup`](src/storage/backup.rs)이 별도 복구 키로 백업을 만들고, 복원한 SQLCipher DB와 암호화 사진을 재조회한다. | 공통 Rust 경로 | 공통 Rust 경로 |
+| S06 사진 디코딩 | [`storage::photos`](src/storage/photos.rs)가 JPEG·PNG·WebP를 Rust `image`로 읽고 HEIC를 OS별 디코더에 넘긴다. 관리 사본 재열람 후 방향과 픽셀 배치를 확인한다. | [`photos_windows::decode_heic`](src/storage/photos_windows.rs)가 COM을 통해 WIC의 HEIC 디코더를 사용한다. | [`photos_macos::decode_heic`](src/storage/photos_macos.rs)가 `swift`로 Image I/O를 호출하고 방향이 적용된 PNG를 돌려받는다. |
+| S06 화면 표시 | [Vue 미리보기](preview/main.js)가 CLI가 만든 `results.json`과 PNG를 Vite에서 읽어 사진 또는 오류 메시지를 표시한다. | Tauri WebView2 | Tauri WKWebView |
+
 ## CLI
 
 **실행 위치는 `haru-story` 저장소 루트다.** 루트 `README.md`, `package.json`, `tooling/`이 함께 있는 폴더다. 아래 Cargo·CLI·Vite·Tauri 예제의 상대 경로는 모두 이 위치를 기준으로 한다.
@@ -298,14 +311,14 @@ Tauri 창에서 네 방향 표식이 있는 사진과, 오류를 재현했을 �
 
 ## Verification results
 
-| 항목 | Windows x64 | macOS 및 교차 검증 |
+| 항목 | Windows x64 | macOS arm64 및 교차 검증 |
 | --- | --- | --- |
-| S01–S03 | SQLCipher 4.20.0 Community에서 3개 통과 | macOS 빌드·실행 미확인 |
-| S05 | 백업 생성, 복사본 해시 일치, 기본·별도 보관함 복원과 별도 프로세스 재조회, 실패 시 기존 자료·잠금 보존 확인 | macOS 빌드·실행, Windows ↔ macOS 백업 교환 미확인 |
-| S06 Rust | JPEG·PNG·WebP·HEIC 디코딩, 방향, 관리 사본 재열람 통과. 사본 누락 시 다른 첨부 보존 확인 | macOS Image I/O 디코딩·재열람 미확인 |
-| S06 Tauri | WebView2에서 Vue 미리보기 네 장 로드 확인 | macOS WKWebView 표시 미확인 |
+| S01–S03 | SQLCipher 4.20.0 Community에서 3개 통과 | 3개 통과, 실패 0개. 암호화 DB·이미지 재열람과 실패 시 보존, Keychain 키 재조회·삭제를 확인했다. |
+| S05 | 백업 생성, 복사본 해시 일치, 기본·별도 보관함 복원과 별도 프로세스 재조회, 실패 시 기존 자료·잠금 보존 확인 | macOS → macOS 및 Windows → macOS 복원·재조회 통과. 별도 보관함 복원과 `s05 check`의 자료·잠금 보존을 확인했다. |
+| S06 Rust | JPEG·PNG·WebP·HEIC 디코딩, 방향, 관리 사본 재열람 통과. 사본 누락 시 다른 첨부 보존 확인 | 네 형식의 방향·재열람과 PNG 사본 누락 시 나머지 세 형식의 재열람을 확인했다. |
+| S06 Tauri | WebView2에서 Vue 미리보기 네 장 로드 확인 | WKWebView에서 정상 미리보기 네 장과 방향 표식 확인. PNG 사본 누락 오류의 화면 표시는 미검증이다. |
 
-S01~S03은 2026-12-10에 Windows 11 25H2 x64(빌드 26200.10248), Rust 1.100.0에서 실행했다. 첫 디버그 빌드에 OpenSSL PDB 관련 `LNK4099` 경고가 있었고 빌드와 실행은 성공했다. S06의 HEIC 성공은 검증에 사용한 Windows 환경의 WIC 경로에서 관찰했다. 다른 환경의 코덱 배포 조건은 추가 확인이 필요하다.
+교차 복원의 미검증 항목은 macOS → Windows 역방향 복원과, Mac에 도착한 Windows 백업의 출발지 SHA-256 대조다. 환경, 명령, 관찰 결과와 재실행 내역은 [Windows 기존 검증 기록](verification/windows-existing-results.md) 및 [2026-12-13 macOS 실행 기록](verification/2026-12-13-macos-6e4747a.md)에 있다. 새 실행은 `verification/`에 날짜·OS·기준 커밋으로 식별되는 파일로 추가하고, 이 표의 최신 판정과 링크를 갱신한다.
 
 실제 장치 중단·전원 손실, Tauri 제품 앱의 저장 경로, iOS·Android 빌드 및 실행은 후속 검증 범위다.
 
@@ -355,7 +368,7 @@ Cargo는 Rust 바인딩 `libsqlite3-sys`와 선택한 기능에 필요한 소스
 
 **채택 전에는 두 가지를 우선 확인한다.**
 
-1. **Windows·macOS Tauri 패키지 실행.** macOS에서 잠금 버전으로 S01을 재현한다. 두 OS의 Tauri release 빌드에서 지원 CPU별 링크 의존성을 확인한다. 개발 도구가 없는 환경에 패키지를 설치한 뒤 합성 DB를 저장하고 재실행해 읽는다. [Tauri 빌드 전제](https://v2.tauri.app/start/prerequisites/)
+1. **Windows·macOS Tauri 패키지 실행.** macOS의 잠금 버전 S01 CLI 실행은 [검증 결과](#verification-results)에 기록했다. 두 OS의 Tauri release 빌드에서 지원 CPU별 링크 의존성을 확인한다. 개발 도구가 없는 환경에 패키지를 설치한 뒤 합성 DB를 저장하고 재실행해 읽는다. [Tauri 빌드 전제](https://v2.tauri.app/start/prerequisites/)
 2. **강제 종료 복구와 파일 보호.** 제품의 `journal_mode`, `synchronous`, `temp_store` 설정으로 커밋 전후에 프로세스를 종료한다. 마지막 커밋 보존과 미커밋 변경 소실을 확인한다. 실제 생성된 WAL·롤백 저널·임시 파일에 합성 본문이 평문으로 남는지도 검사한다.
 
    SQLCipher는 일부 디스크 임시 파일이 평문일 수 있으므로 메모리 임시 저장 설정을 확인한다. SQLite3MC 2.6.0 이상은 기본 빌드에서 암호화된 DB 연결의 임시 파일을 별도 키로 암호화해 기밀성을 보호한다. [SQLCipher 파일 보호](https://www.zetetic.net/sqlcipher/design/) · [SQLite3MC 임시 파일](https://utelle.github.io/SQLite3MultipleCiphers/docs/architecture/arch_temp_files/)
