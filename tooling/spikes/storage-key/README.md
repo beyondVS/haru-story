@@ -15,6 +15,8 @@
 
 ## 실행
 
+S05 백업 교환과 S06 사진 검증은 [기술 스파이크 실행 절차](../README.md)에서 확인한다.
+
 저장소 루트에서 실행한다. Rust와 네이티브 C 빌드 도구가 필요하다. Windows는 MSVC C++ Build Tools와 네이티브 Perl, macOS는 Xcode Command Line Tools, Perl 및 make가 필요하다. 첫 빌드에서 Cargo가 소스 의존성을 내려받아 SQLCipher와 OpenSSL을 컴파일한다. [rusqlite 빌드 문서](https://github.com/rusqlite/rusqlite#notes-on-building-rusqlite-and-libsqlite3-sys) · [OpenSSL 빌드 전제](https://docs.rs/openssl/latest/openssl/#vendored)
 
 Windows에서 Git for Windows에 포함된 Perl은 이 빌드에 필요한 모듈이 빠져 있을 수 있다. 네이티브 Perl의 `bin` 디렉터리를 빌드를 실행할 PowerShell의 `PATH`에 추가한 뒤 `perl -V:archname`으로 `MSWin32` 계열이 선택됐는지 확인한다. [Strawberry Perl 배포본](https://github.com/StrawberryPerl/Perl-Dist-Strawberry/releases)

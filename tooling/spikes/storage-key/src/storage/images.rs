@@ -20,23 +20,23 @@ const PNG: &[u8] = &[
 ];
 const NONCE_BYTES: usize = 12;
 
-/// 합성 PNG를 암호화하고, 매번 새로 생성한 nonce를 암호문 앞에 붙여 반환한다.
-fn encrypt(cipher: &Aes256Gcm) -> Result<Vec<u8>> {
+/// 매번 새로 생성한 nonce를 암호문 앞에 붙여 반환한다.
+pub(super) fn encrypt(cipher: &Aes256Gcm, data: &[u8]) -> Result<Vec<u8>> {
     let nonce = Aes256Gcm::generate_nonce(&mut OsRng);
     let ciphertext = cipher
-        .encrypt(&nonce, PNG)
-        .map_err(|_| io::Error::other("합성 PNG 암호화에 실패했습니다."))?;
+        .encrypt(&nonce, data)
+        .map_err(|_| io::Error::other("실험 자료 암호화에 실패했습니다."))?;
     Ok([nonce.as_slice(), ciphertext.as_slice()].concat())
 }
 
 /// 앞부분의 nonce와 나머지 암호문을 나누고, 인증에 성공한 경우에만 원본을 돌려준다.
-fn decrypt(cipher: &Aes256Gcm, stored: &[u8]) -> Result<Vec<u8>> {
+pub(super) fn decrypt(cipher: &Aes256Gcm, stored: &[u8]) -> Result<Vec<u8>> {
     let (nonce, ciphertext) = stored
         .split_at_checked(NONCE_BYTES)
         .ok_or_else(|| io::Error::other("암호화 이미지에 nonce가 없습니다."))?;
     cipher
         .decrypt(Nonce::from_slice(nonce), ciphertext)
-        .map_err(|_| io::Error::other("이미지 인증에 실패했습니다.").into())
+        .map_err(|_| io::Error::other("암호문 인증에 실패했습니다.").into())
 }
 
 /// 합성 이미지 복호화와 참조 갱신 실패 후 기존 파일 보존을 검증한다.
@@ -57,7 +57,7 @@ pub fn run_with_report(workspace: &Path, report: &mut impl FnMut(&str)) -> Resul
     let pending_path = workspace.join("replacement.pending");
     let cipher = Aes256Gcm::new(&Aes256Gcm::generate_key(&mut OsRng));
 
-    fs::write(&original_path, encrypt(&cipher)?)?;
+    fs::write(&original_path, encrypt(&cipher, PNG)?)?;
     {
         let mut connection = sqlite::open_encrypted(&index, sqlite::TEST_KEY)?;
         connection
@@ -86,7 +86,7 @@ pub fn run_with_report(workspace: &Path, report: &mut impl FnMut(&str)) -> Resul
         )?;
 
         // 교체 파일을 먼저 준비하고 참조를 바꾼다. 참조 저장 실패 뒤에도 기존 조합을 읽어야 한다.
-        fs::write(&pending_path, encrypt(&cipher)?)?;
+        fs::write(&pending_path, encrypt(&cipher, PNG)?)?;
         let transaction = connection.transaction()?;
         transaction.execute(
             "UPDATE image SET file = 'replacement.pending' WHERE id = 1",

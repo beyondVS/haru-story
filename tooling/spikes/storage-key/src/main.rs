@@ -14,7 +14,7 @@ use std::{
 
 use haru_storage_spike::{
     key_store::{self, SystemKeyStore},
-    storage::{images, sqlite},
+    storage::{backup, images, photos, sqlite},
     Result,
 };
 
@@ -87,6 +87,49 @@ fn run() -> Result<bool> {
     let args: Vec<_> = env::args_os().skip(1).collect();
     let words: Vec<_> = args.iter().map(|arg| arg.to_str()).collect();
     match words.as_slice() {
+        [Some("s05"), Some("export"), _, _] => {
+            backup::export(Path::new(&args[2]), Path::new(&args[3]))?;
+            println!(
+                "  PASS 암호화 백업·별도 복구 키 파일 생성 ({})",
+                env::consts::OS
+            );
+            return Ok(true);
+        }
+        [Some("s05"), Some("restore"), _, _, _] => {
+            let slot = backup::restore(
+                Path::new(&args[2]),
+                Path::new(&args[3]),
+                Path::new(&args[4]),
+            )?;
+            println!("{slot}");
+            return Ok(true);
+        }
+        [Some("s05"), Some("verify"), _, Some(slot), Some(origin), ..] if args.len() <= 6 => {
+            println!(
+                "  PASS {}",
+                backup::verify_restored(
+                    Path::new(&args[2]),
+                    slot,
+                    origin,
+                    args.get(5).map(Path::new),
+                )?
+            );
+            return Ok(true);
+        }
+        [Some("s05"), Some("check")] => {
+            let workspace = tempfile::tempdir()?;
+            backup::check_failures(workspace.path())?;
+            println!("  PASS 무키·오키·손상·사진 누락 및 손상·버전 오류·쓰기 실패 거부와 기존 자료·잠금 보존");
+            return Ok(true);
+        }
+        [Some("s06"), Some("prepare"), _] => {
+            photos::prepare(Path::new(&args[2]))?;
+            println!("S06 준비 완료. 새 프로세스에서 s06 verify를 실행하세요.");
+            return Ok(true);
+        }
+        [Some("s06"), Some("verify"), _, _] => {
+            return photos::verify_reopened(Path::new(&args[2]), Path::new(&args[3]));
+        }
         [Some("__db-reopen"), _] => {
             sqlite::verify_reopened_with_report(Path::new(&args[1]), &mut pass)?;
             return Ok(true);
@@ -110,7 +153,18 @@ fn run() -> Result<bool> {
     let selection = match words.as_slice() {
         [] | [Some("all")] => "all",
         [Some(selection @ ("s01" | "s02" | "s03"))] => selection,
-        _ => return Err(io::Error::other("사용법: haru-storage-spike [all|s01|s02|s03]").into()),
+        _ => {
+            return Err(io::Error::other(concat!(
+                "사용법: haru-storage-spike [all|s01|s02|s03]\n",
+                "  s05 export <백업> <복구 키 파일>\n",
+                "  s05 restore <백업> <복구 키 파일> <대상 폴더>\n",
+                "  s05 verify <대상 폴더> <보관함> <windows|macos> [미리보기 PNG]\n",
+                "  s05 check\n",
+                "  s06 prepare <새 실험 폴더>\n",
+                "  s06 verify <실험 폴더> <새 미리보기 폴더>",
+            ))
+            .into())
+        }
     };
     let workspace = tempfile::Builder::new()
         .prefix("haru-storage-spike-")
