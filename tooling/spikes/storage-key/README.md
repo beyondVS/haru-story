@@ -85,11 +85,23 @@ CLI에 넘기는 상대 경로는 **명령을 실행하는 터미널의 현재 �
 cargo run --locked --offline --manifest-path tooling/spikes/storage-key/Cargo.toml --target-dir tooling/spikes/storage-key/target -- all
 ```
 
-마지막 인자를 `s01`, `s02`, `s03`으로 바꾸면 해당 실험만 실행한다. `--offline`은 Cargo가 네트워크에 접속하지 않게 하므로 [앞의 빌드](#cli)를 먼저 마친다. Windows에서 이미 빌드한 실행 파일을 사용하려면 PowerShell에서 다음 명령을 실행한다.
+위 `cargo run` 명령은 Windows와 macOS에서 모두 사용할 수 있다. 마지막 인자를 `s01`, `s02`, `s03`으로 바꾸면 해당 실험만 실행한다. `--offline`은 Cargo가 네트워크에 접속하지 않게 하므로 [앞의 빌드](#cli)를 먼저 마친다.
+
+이미 빌드한 실행 파일을 직접 실행하려면 저장소 루트에서 현재 OS에 해당하는 예제 하나를 선택한다. Windows 실행 파일은 `.exe`로 끝나고, macOS 실행 파일은 확장자가 없다.
+
+**Windows · PowerShell**
 
 ```powershell
 .\tooling\spikes\storage-key\target\debug\haru-storage-spike.exe all
 ```
+
+**macOS · zsh**
+
+```sh
+./tooling/spikes/storage-key/target/debug/haru-storage-spike all
+```
+
+`cargo run`으로 이미 `통과 3개, 실패 0개`를 확인했다면 직접 실행 명령을 추가로 실행할 필요가 없다.
 
 CLI는 단계별 `PASS`·`FAIL`과 통과·실패 합계를 출력한다. 아래는 정상 실행 결과의 일부다.
 
@@ -162,9 +174,9 @@ run="$(mktemp -d "$spike/target/s05-macos.XXXXXXXX")" &&
 
 ### 2. 받은 파일로 교차 복원 확인
 
-암호화된 백업은 USB나 공유 폴더로 옮기고, 대응하는 복구 키 파일은 별도로 전달한다. 받은 두 파일은 **복원할 기기의 `tooling/spikes/storage-key/target/` 바로 아래**에 둔다. Windows에는 `macos.backup`과 `macos.key`를, macOS에는 `windows.backup`과 `windows.key`를 둔다. 출발지와 도착지에서 백업의 SHA-256을 비교한다. Windows는 `Get-FileHash -Algorithm SHA256 <백업 경로>`, macOS는 `shasum -a 256 <백업 경로>`를 사용한다. 이 폴더는 Git에서 제외된다.
+암호화된 백업은 USB나 공유 폴더로 옮기고, 대응하는 복구 키 파일은 별도로 전달한다. 복원할 파일은 **복원할 기기의 `tooling/spikes/storage-key/target/` 바로 아래**에 둔다. Windows에는 `macos.backup`과 `macos.key`를 둔다. macOS에는 `windows.backup`·`windows.key`와 `macos.backup`·`macos.key` 두 쌍을 둔다. 기기 간에 옮긴 백업은 출발지와 도착지에서 SHA-256을 비교한다. Windows는 `Get-FileHash -Algorithm SHA256 <백업 경로>`, macOS는 `shasum -a 256 <백업 경로>`를 사용한다. 이 폴더는 Git에서 제외된다.
 
-위 위치에 파일을 둔 뒤 [저장소 루트](#cli)에서 아래 예제를 그대로 실행한다. 파일을 다른 위치에 보관했다면 `backup`과 `key`만 바꾼다. `restore`가 새 대상 폴더를 만들며, `verify`의 OS 인자는 백업을 **만든** OS다. 각 교차 복원은 독립적으로 판정한다.
+위 위치에 파일을 둔 뒤 [저장소 루트](#cli)에서 현재 OS의 예제를 실행한다. `restore`가 새 대상 폴더를 만들며, `verify`의 OS 인자는 백업을 **만든** OS다. 각 복원은 독립적으로 판정한다.
 
 **macOS → Windows** · PowerShell
 
@@ -180,16 +192,32 @@ if ($LASTEXITCODE -eq 0) {
 }
 ```
 
-**Windows → macOS** · zsh
+**Windows → macOS 및 macOS → macOS** · zsh
+
+준비된 두 쌍을 각각 새 폴더에 복원하고 재조회한다. 백업별로 `PASS windows`와 `PASS macos`를 확인한다.
 
 ```sh
-spike=tooling/spikes/storage-key
-cli="$PWD/$spike/target/debug/haru-storage-spike"
-backup="$spike/target/windows.backup"
-key="$spike/target/windows.key"
-run="$(mktemp -d "$spike/target/s05-from-windows.XXXXXXXX")" &&
-  slot=$("$cli" s05 restore "$backup" "$key" "$run/restored") &&
-  "$cli" s05 verify "$run/restored" "$slot" windows "$run/photo.png"
+(
+  spike=tooling/spikes/storage-key
+  cli="$PWD/$spike/target/debug/haru-storage-spike"
+  failed=0
+
+  for source_os in windows macos; do
+    backup="$spike/target/$source_os.backup"
+    key="$spike/target/$source_os.key"
+    if ! {
+      run=$(mktemp -d "$spike/target/s05-from-$source_os.XXXXXXXX") &&
+        printf 'S05 %s → macOS: %s\n' "$source_os" "$run" &&
+        slot=$("$cli" s05 restore "$backup" "$key" "$run/restored") &&
+        "$cli" s05 verify "$run/restored" "$slot" "$source_os" "$run/photo.png"
+    }; then
+      printf 'FAIL %s → macOS\n' "$source_os" >&2
+      failed=1
+    fi
+  done
+
+  exit "$failed"
+)
 ```
 
 ### 3. 기존 보관함 보존 확인
