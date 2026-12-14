@@ -1,0 +1,13 @@
+:root {
+  --canvas: #eff4e9;
+  --surface: #fcfdf8;
+  --tint: #e5eedb;
+  --secondary: #d9e8ce;
+  --ink: #243627;
+  --muted: #495c49;
+  --line: #819680;
+  --accent: #315b3a;
+  --focus: #693a90;
+  --radius: 0.5rem;
+  --space-3: 1.25rem;
+}

@@ -1,0 +1,37 @@
+:root {
+  --canvas: #fff6f1;
+  --canvas-image: radial-gradient(
+    ellipse at 100% 0,
+    var(--tint),
+    transparent 45rem
+  );
+  --surface: #fffdfa;
+  --tint: #faebe4;
+  --secondary: #e7eddb;
+  --ink: #342923;
+  --muted: #68574f;
+  --line: #b99f91;
+  --accent: #a03c29;
+  --on-accent: #ffffff;
+  --success: #335b36;
+  --error: #962e25;
+  --focus: #25589a;
+  --font: Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --text: 1rem;
+  --small: 0.875rem;
+  --body-text: 1.125rem;
+  --title: 1.75rem;
+  --section-title: 1.125rem;
+  --body-leading: 1.8;
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2rem;
+  --control-size: 2.75rem;
+  --radius: 0.875rem;
+  --focus-width: 0.1875rem;
+  --content-width: 58rem;
+  --reading-width: 42.5rem;
+  --quick-height: 7rem;
+  --wide-height: 18rem;
+}
