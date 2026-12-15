@@ -12,4 +12,4 @@
 
 ## S06 — 사진 읽기·방향·재실행 후 표시
 
-[사진 검증과 Tauri 미리보기 절차](storage-key/README.md#s06)
+[CLI로 사진 방향·관리 사본 재열람 검증](storage-key/README.md#s06) · [Tauri에서 Rust·JavaScript HEIC 미리보기 비교](storage-key/README.md#s06-tauri)

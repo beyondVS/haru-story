@@ -13,7 +13,7 @@ Windows와 macOS는 [Rust CLI](src/main.rs)를 공유한다. CLI에서 OS별 API
 | S03 OS 키 저장소 | [`key_store::SystemKeyStore`](src/key_store.rs)를 통해 키를 저장하고 새 프로세스에서 DB를 연 뒤 키를 삭제한다. | Windows 자격 증명 관리자 API `CredWriteW`, `CredReadW`, `CredDeleteW` | `security-framework`를 통한 macOS Keychain |
 | S05 백업·복원 | [`storage::backup`](src/storage/backup.rs)이 별도 복구 키로 백업을 만들고, 복원한 SQLCipher DB와 암호화 사진을 재조회한다. | 공통 Rust 경로 | 공통 Rust 경로 |
 | S06 사진 디코딩 | [`storage::photos`](src/storage/photos.rs)가 JPEG·PNG·WebP를 Rust `image`로 읽고 HEIC를 OS별 디코더에 넘긴다. 관리 사본 재열람 후 방향과 픽셀 배치를 확인한다. | [`photos_windows::decode_heic`](src/storage/photos_windows.rs)가 COM을 통해 WIC의 HEIC 디코더를 사용한다. | [`photos_macos::decode_heic`](src/storage/photos_macos.rs)가 `swift`로 Image I/O를 호출하고 방향이 적용된 PNG를 돌려받는다. |
-| S06 화면 표시 | [Vue 미리보기](preview/main.js)가 CLI가 만든 `results.json`과 PNG를 Vite에서 읽어 사진 또는 오류 메시지를 표시한다. | Tauri WebView2 | Tauri WKWebView |
+| S06 화면 표시 | [Tauri 데모](#s06-tauri)가 HEIC 원본 직접 표시와 Rust·JavaScript 런타임 변환을 비교한다. CLI의 관리 사본 재열람 결과도 함께 표시할 수 있다. | Tauri WebView2 | Tauri WKWebView |
 
 ## CLI
 
@@ -281,33 +281,51 @@ run="$(mktemp -d "$spike/target/s06-macos.XXXXXXXX")" &&
 
 관리 파일 누락 시 오류를 화면에서 보고 싶다면, 준비가 끝난 별도 실험에서 `photos/png.enc`를 같은 폴더의 `png.enc.moved`로 옮긴 뒤 새 미리보기 경로로 `s06 verify`를 실행한다. PNG만 실패하고 나머지 정상 사본은 다시 열려야 한다.
 
-### Tauri에서 Vue 미리보기 확인
+<a id="s06-tauri"></a>
 
-S06 CLI를 실행한 터미널을 [저장소 루트](#cli)에 둔 상태에서 이어서 실행한다. 루트 Node 의존성을 준비한 뒤 Vite에 **`s06 verify`의 출력 폴더**를 절대 경로로 지정한다. 이 폴더에는 결과 JSON과 확인용 PNG만 들어간다. Vite와 Tauri는 모두 `127.0.0.1:1420`을 사용하므로 해당 포트에서 실행 중인 기존 개발 서버가 있다면 먼저 종료한다.
+### Tauri에서 HEIC 미리보기 비교
+
+**실행 위치는 [저장소 루트](#cli)다.** 처음 한 번 또는 npm 잠금 파일이 바뀌었을 때 루트에서 npm 의존성을 설치한다. Windows PowerShell에서는 `npm.cmd ci`, macOS에서는 `npm ci`를 실행한다. 이 데모는 Tauri 개발 도구와 Rust가 필요하다. Rust 경로의 HEIC 디코딩에는 Windows에서 WIC가 사용할 수 있는 코덱이, macOS에서는 `swift`가 필요하다. [Tauri 개발 환경](https://v2.tauri.app/start/prerequisites/)
+
+**Windows PowerShell**
+
+```powershell
+npm.cmd run tauri --workspace=@haru-story/s06-preview -- dev --no-watch -- --locked
+```
+
+**macOS zsh**
+
+```sh
+npm run tauri --workspace=@haru-story/s06-preview -- dev --no-watch -- --locked
+```
+
+명령 하나로 `127.0.0.1:1421`의 Vite 서버와 **S06 사진 미리보기** Tauri 창이 열린다. 데모가 사용할 [HEIC 합성 자료](fixtures/sample.heic)는 Rust 실행 파일에 포함된다. CLI 실행, SQLCipher 빌드, 미리보기 PNG 생성은 필요 없다. 창을 닫거나 실행 터미널에서 `Ctrl+C`로 종료한다.
+
+| 화면 | 검증 경로 |
+| --- | --- |
+| **Rust에서 변환** | Tauri 명령 `s06_rust_png`가 기존 Rust 플랫폼 디코더로 HEIC를 읽고, PNG 바이트를 IPC로 Vue에 보낸다. Vue는 메모리의 PNG Blob을 `<img>`에 표시한다. |
+| **WebView에서 JavaScript로 변환** | Tauri 명령 `s06_original_heic`가 HEIC 원본 바이트를 IPC로 보낸다. Vue가 WebView에서 `heic-to/csp` 1.6.7로 디코딩해 PNG Blob을 만든 뒤 `<img>`에 표시한다. |
+| **WebView에서 HEIC 원본 직접 표시** | 같은 HEIC 바이트를 `image/heic` Blob으로 `<img>`에 바로 전달해 현재 WebView의 직접 표시 여부를 확인한다. |
+
+두 변환 경로의 기대값은 **40×64**이며 방향 표식은 왼쪽 위, 오른쪽 위, 왼쪽 아래, 오른쪽 아래 순서로 파랑·빨강·노랑·초록이다. 직접 표시는 성공 여부를 따로 표시한다. 데모의 [Vite CSP](preview/vite.config.mjs)는 JavaScript 디코더의 Blob Worker와 두 변환 경로의 Blob 이미지를 허용한다. [Tauri 바이너리 응답](https://v2.tauri.app/develop/calling-rust/#returning-array-buffers) · [heic-to](https://github.com/hoppergee/heic-to)
+
+#### CLI 관리 사본 재열람 결과도 표시하기
+
+[S06 CLI 절차](#s06)로 `results.json`과 PNG를 만든 뒤 **같은 터미널**에서 다시 데모를 시작한다. 기존 데모가 열려 있으면 종료한다. Windows와 macOS 모두 위의 S06 CLI 예제가 설정한 `$run`을 사용한다. 누락 실험을 했다면 새 `verify` 출력 폴더를 지정한다.
 
 ```powershell
 $env:HARU_S06_PREVIEWS = (Resolve-Path -LiteralPath "$run/preview" -ErrorAction Stop).Path
-node node_modules/vite/bin/vite.js --config "$spike/preview/vite.config.mjs"
+npm.cmd run tauri --workspace=@haru-story/s06-preview -- dev --no-watch -- --locked
+Remove-Item Env:HARU_S06_PREVIEWS
 ```
 
 ```sh
 preview_dir="$(cd "$run/preview" && pwd -P)" &&
-  HARU_S06_PREVIEWS="$preview_dir" node node_modules/vite/bin/vite.js --config "$spike/preview/vite.config.mjs"
+  HARU_S06_PREVIEWS="$preview_dir" npm run tauri --workspace=@haru-story/s06-preview -- dev --no-watch -- --locked
 ```
 
-다른 터미널에서도 저장소 루트에서 실행해 기존 Tauri 셸을 이 Vite 서버에 연결한다.
+**CLI 관리 사본 재열람 결과** 영역에 기존 `verify`의 PNG와 형식별 오류가 표시된다. 위의 세 HEIC 카드도 합성 원본으로 각각 실행된다.
 
-```powershell
-$config = (Resolve-Path 'tooling/spikes/storage-key/preview/tauri.dev.json').Path
-npm run tauri --workspace=apps/client -- dev --config $config
-```
-
-```sh
-npm run tauri --workspace=apps/client -- dev \
-  --config "$PWD/tooling/spikes/storage-key/preview/tauri.dev.json"
-```
-
-Tauri 창에서 네 방향 표식이 있는 사진과, 오류를 재현했을 때 해당 형식의 오류 메시지를 확인한다. CLI가 저장·재열람을 검증하고 Vue는 CLI가 만든 PNG와 오류 결과를 표시한다. 이 경로는 제품의 사진 첨부 화면과 별도로 실행한다. [S06 인수 기준](../../../docs/architecture/overview.md#선행-검증과-상세-결정)
 
 ## Verification results
 
@@ -316,7 +334,8 @@ Tauri 창에서 네 방향 표식이 있는 사진과, 오류를 재현했을 �
 | S01–S03 | 3개 통과, 실패 0개. SQLCipher DB·이미지 재열람과 Windows 자격 증명 키 재조회·삭제를 확인했다. | 3개 통과, 실패 0개. 암호화 DB·이미지 재열람과 실패 시 보존, Keychain 키 재조회·삭제를 확인했다. |
 | S05 | Windows → Windows 및 macOS → Windows 복원·재조회 통과. 기본·별도 보관함과 `s05 check`의 자료·잠금 보존을 확인했다. | macOS → macOS 및 Windows → macOS 복원·재조회 통과. 별도 보관함 복원과 `s05 check`의 자료·잠금 보존을 확인했다. |
 | S06 Rust | JPEG·PNG·WebP·HEIC 디코딩, 방향, 관리 사본 재열람 통과. HEIF·HEVC 확장이 설치된 Windows 11 25H2에서 확인했다. 사본 누락 시 다른 첨부도 재열람했다. | 네 형식의 방향·재열람과 PNG 사본 누락 시 나머지 세 형식의 재열람을 확인했다. |
-| S06 Tauri | WebView2에서 정상 미리보기 네 장, PNG 누락 오류와 나머지 미리보기 세 장을 확인했다. | WKWebView에서 정상 미리보기 네 장과 방향 표식 확인. PNG 사본 누락 오류의 화면 표시는 미검증이다. |
+| S06 Tauri 관리 사본 | WebView2에서 정상 미리보기 네 장, PNG 누락 오류와 나머지 미리보기 세 장을 확인했다. | WKWebView에서 정상 미리보기 네 장과 방향 표식 확인. PNG 사본 누락 오류의 화면 표시는 미검증이다. |
+| S06 Tauri HEIC 런타임 | Rust와 JavaScript 변환 모두 40×64 및 방향 표식 통과. 같은 HEIC 원본의 직접 표시는 실패했다. [Windows 실행 기록](verification/2026-12-15-windows-0372725-s06.md) | 새 데모의 두 변환 경로와 원본 직접 표시는 미검증이다. |
 
 S05의 네 생성·복원 조합을 모두 확인했다. 실제 OS 간 전송은 양 방향의 송신본·수신본 SHA-256 대조가 남아 있다. 환경, 명령과 관찰 결과는 [2026-12-13 Windows 실행 기록](verification/2026-12-13-windows-5dbe488.md), [2026-12-13 macOS 실행 기록](verification/2026-12-13-macos-6e4747a.md), [Windows 기존 검증 기록](verification/windows-existing-results.md)에 있다. 새 실행은 `verification/`에 날짜·OS·기준 커밋으로 식별되는 파일로 추가하고 이 표를 갱신한다.
 
@@ -407,4 +426,4 @@ Android Keystore 키는 앱 프로세스로 내보낼 수 없으므로, Android 
 | `src/storage/images.rs` | S02 AES-256-GCM 이미지 왕복과 참조 트랜잭션 실패를 검증한다. |
 | `src/key_store.rs` | S03 공통 검증과 Windows 자격 증명 관리자 및 macOS·iOS Keychain 구현을 제공한다. |
 | `src/storage/backup.rs` | S05의 백업 생성·복원과 실패 보존을 검증한다. |
-| `src/storage/photos.rs`, `fixtures/`, `preview/` | S06의 합성 사진 디코딩, 관리 사본 재열람, Tauri 미리보기를 검증한다. |
+| `src/storage/photos.rs`, `fixtures/`, `preview/` | S06의 합성 사진 디코딩, 관리 사본 재열람, 독립 Tauri 데모의 HEIC 변환과 직접 표시를 검증한다. |
