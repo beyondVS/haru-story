@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>하루의 이야기 · 화면 템플릿</title>
+    <link rel="stylesheet" href="../theme.css" />
+    <link rel="stylesheet" href="../ui.css" />
+    <link rel="stylesheet" href="layouts.css" />
+    <script type="module" src="preview.js"></script>
+  </head>
+  <body class="preview-canvas">
+    <header class="masthead"><strong>하루의 이야기</strong></header>
+    <main>
+      <nav class="preview-nav" aria-label="검토용 템플릿">
+        <ul class="actions">
+          <li><a href="?screen=browse" data-screen="browse">탐색·목록</a></li>
+          <li><a href="?screen=write" data-screen="write">작성·열람</a></li>
+          <li><a href="?screen=review" data-screen="review">단계형</a></li>
+          <li><a href="?screen=locked" data-screen="locked">접근 제한</a></li>
+        </ul>
+      </nav>
+      <div id="preview"></div>
+      <noscript><p>템플릿을 미리 보려면 JavaScript가 필요합니다.</p></noscript>
+    </main>
+
+    <template id="page-layout">
+      <section class="template-page" aria-labelledby="screen-title">
+        <header class="page-header">
+          <div data-region="context"></div>
+          <h1 id="screen-title" tabindex="-1" data-region="title"></h1>
+        </header>
+        <div data-region="status"></div>
+        <div class="page-body">
+          <div class="page-content" data-region="content"></div>
+          <aside data-region="aside" aria-label="보조 정보"></aside>
+        </div>
+        <footer class="actions" data-region="actions"></footer>
+      </section>
+    </template>
+
+    <template id="browse" data-layout="split">
+      <div data-fill="title">내 기록</div>
+      <div data-fill="context">
+        <p class="current-context">홈</p>
+      </div>
+      <div data-fill="content">
+        <section class="surface" aria-labelledby="example-list">
+          <h2 id="example-list">다시 읽기</h2>
+          <ul class="records">
+            <li>
+              <time datetime="2026-12-08">2026년 12월 8일</time>
+              <p>저녁에 동네를 한 바퀴 걸었다.</p>
+            </li>
+          </ul>
+        </section>
+      </div>
+      <div data-fill="aside">
+        <section class="surface">
+          <h2>선택한 기록</h2>
+          <p>저녁에 동네를 한 바퀴 걸었다. 집 앞 화단에 첫눈이 남아 있었다.</p>
+        </section>
+      </div>
+      <div data-fill="actions">
+        <button class="primary" disabled>기록 시작</button>
+      </div>
+    </template>
+
+    <template id="write" data-layout="reading">
+      <div data-fill="title">넓게 쓰기</div>
+      <div data-fill="context">
+        <p class="current-context">홈 / 빠른 기록</p>
+      </div>
+      <div data-fill="content">
+        <section class="surface">
+          <label for="example-body">일기 본문</label>
+          <textarea id="example-body" rows="6" readonly>
+저녁에 동네를 한 바퀴 걸었다.</textarea>
+          <p class="examples-error">
+            저장하지 못했어요. 입력은 편집기에 남아 있어요.
+          </p>
+        </section>
+      </div>
+      <div data-fill="actions">
+        <button disabled>홈으로 돌아가기</button>
+        <button class="primary" disabled>저장 다시 시도</button>
+      </div>
+    </template>
+
+    <template id="review" data-layout="split">
+      <div data-fill="title">전송 확인</div>
+      <div data-fill="context">
+        <ol class="steps" aria-label="이야기 생성 단계">
+          <li>이야기 설정</li>
+          <li aria-current="step">전송 확인</li>
+          <li>만드는 중</li>
+          <li>결과 확인</li>
+        </ol>
+      </div>
+      <div data-fill="status">
+        <p class="surface">
+          선택한 내용은 이야기 생성을 위해 서버와 외부 AI 제공자에게 전송됩니다.
+        </p>
+      </div>
+      <div data-fill="content">
+        <section class="surface">
+          <h2>전송할 자료</h2>
+          <p>기록 1건 · 사진 0장</p>
+          <blockquote>저녁에 동네를 한 바퀴 걸었다.</blockquote>
+        </section>
+      </div>
+      <div data-fill="aside">
+        <section class="surface">
+          <h2>생성 설정</h2>
+          <dl>
+            <dt>결과 형식</dt>
+            <dd>글 이야기</dd>
+            <dt>스타일</dt>
+            <dd>담담한 산문</dd>
+          </dl>
+        </section>
+      </div>
+      <div data-fill="actions">
+        <button disabled>이전 단계</button>
+        <button class="primary" disabled>전송하고 생성</button>
+      </div>
+    </template>
+
+    <template id="locked" data-layout="restricted">
+      <div data-fill="title">보관함이 잠겨 있어요</div>
+      <div data-fill="content">
+        <div class="surface">
+          <p>기록을 보려면 보관함 잠금을 해제해 주세요.</p>
+        </div>
+      </div>
+      <div data-fill="actions">
+        <button class="primary" disabled>잠금 해제</button>
+      </div>
+    </template>
+  </body>
+</html>

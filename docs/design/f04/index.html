@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>하루의 이야기 · 내 기록</title>
+    <link rel="stylesheet" href="theme.css" />
+    <link rel="stylesheet" href="ui.css" />
+    <script type="module" src="lab.js"></script>
+  </head>
+  <body>
+    <header class="masthead">
+      <strong><span aria-hidden="true">✿</span> 하루의 이야기</strong>
+    </header>
+    <main>
+      <section id="startup" class="surface" aria-labelledby="startup-title">
+        <h1 id="startup-title" tabindex="-1">보관함 준비 중</h1>
+        <p id="startup-status" role="status"></p>
+        <button id="retry-startup" hidden>다시 열기</button>
+      </section>
+      <div id="workspace" hidden>
+        <nav aria-label="기록 탐색"><button id="home">홈</button></nav>
+        <h1 id="page-title" tabindex="-1">내 기록</h1>
+        <section id="editor" class="surface" aria-labelledby="editor-title">
+          <h2 id="editor-title">빠른 기록</h2>
+          <form id="entry-form">
+            <fieldset id="fields">
+              <label for="day">기록일</label>
+              <input id="day" type="date" required />
+              <label for="body">오늘 어떤 일이 있었나요?</label>
+              <textarea
+                id="body"
+                placeholder="하루의 한 장면을 남겨보세요."
+                required
+              ></textarea>
+              <div class="actions">
+                <button id="expand" type="button">넓게 쓰기</button>
+                <button id="save" class="primary" type="submit">
+                  기록 완료
+                </button>
+              </div>
+            </fieldset>
+          </form>
+          <p id="save-error" role="alert"></p>
+        </section>
+        <p id="save-status" role="status"></p>
+        <section id="history" aria-labelledby="history-title">
+          <h2 id="history-title">다시 읽기</h2>
+          <div id="empty" class="surface">
+            <p>아직 완료한 기록이 없어요.</p>
+            <button id="start-writing">기록 시작</button>
+          </div>
+          <ul id="records" class="records"></ul>
+        </section>
+        <article
+          id="detail"
+          class="surface reading"
+          hidden
+          aria-labelledby="detail-title"
+        >
+          <h2 id="detail-title" tabindex="-1">기록 읽기</h2>
+          <time id="detail-day"></time>
+          <p id="detail-body"></p>
+          <button id="edit">이 기록 수정</button>
+        </article>
+      </div>
+      <details class="lab">
+        <summary>Design Lab 시험 설정</summary>
+        <div class="actions">
+          <label><input id="fail-startup" type="checkbox" /> 초기화 실패</label>
+          <label><input id="fail-save" type="checkbox" /> 저장 실패</label>
+          <button id="restart">보관함 다시 열기</button>
+        </div>
+        <p>
+          합성 자료만 사용합니다. 페이지를 새로고침하면 시험 데이터가
+          초기화됩니다.
+        </p>
+      </details>
+    </main>
+  </body>
+</html>
