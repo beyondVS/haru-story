@@ -236,7 +236,7 @@ pub fn check_failures(target: &Path) -> Result {
     let archive = sample("incoming");
     let encoded = images::encrypt(&cipher(&key)?, &serde_json::to_vec(&archive)?)?;
     verify(
-        "무키 백업이 열렸습니다.",
+        "복구 키 없이 백업이 열렸습니다.",
         restore_bytes(&encoded, &[], target).is_err(),
     )?;
     verify(

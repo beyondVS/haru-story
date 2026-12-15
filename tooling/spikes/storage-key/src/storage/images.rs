@@ -106,7 +106,7 @@ pub fn run_with_report(workspace: &Path, report: &mut impl FnMut(&str)) -> Resul
         connection.query_row("SELECT file FROM image WHERE id = 1", [], |row| row.get(0))?;
     verify_step(
         report,
-        "DB 재열람 후 기존 이미지 참조 유지",
+        "DB를 다시 열어 기존 이미지 참조가 유지됐음을 확인",
         reference == "original.enc",
     )?;
     verify_step(

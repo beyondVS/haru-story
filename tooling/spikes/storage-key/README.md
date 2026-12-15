@@ -1,6 +1,6 @@
 # 하루 이야기 저장·키 스파이크
 
-별도 실행 폴더의 합성 일기와 사진으로 암호화 DB, 관리 사진, OS 키 저장소, 기기 간 백업 복원과 사진 디코딩을 검증한다. Rust가 DB를 직접 열고, S06의 Vue 화면은 Rust CLI가 만든 미리보기와 오류를 표시한다.
+별도 실행 폴더의 합성 일기와 사진으로 암호화 DB, 암호화해 저장한 사진, OS 키 저장소, 기기 간 백업 복원과 사진 디코딩을 검증한다. Rust가 DB를 직접 열고, S06의 Vue 화면은 Rust CLI가 만든 미리보기와 오류를 표시한다.
 
 ## OS별 구현 경로
 
@@ -8,12 +8,12 @@ Windows와 macOS는 [Rust CLI](src/main.rs)를 공유한다. CLI에서 OS별 API
 
 | 항목 | 공통 처리 | Windows | macOS |
 | --- | --- | --- | --- |
-| S01 암호화 DB | [`storage::sqlite`](src/storage/sqlite.rs)가 `rusqlite`로 합성 DB를 쓰고, 새 프로세스에서 재열람과 트랜잭션 실패 후 보존을 확인한다. | 번들 SQLCipher·OpenSSL | 번들 SQLCipher·OpenSSL |
+| S01 암호화 DB | [`storage::sqlite`](src/storage/sqlite.rs)가 `rusqlite`로 합성 DB를 쓰고, 새 프로세스에서 기록을 읽고 저장 실패 후에도 마지막으로 저장된 기록을 읽을 수 있는지 확인한다. | 번들 SQLCipher·OpenSSL | 번들 SQLCipher·OpenSSL |
 | S02 암호화 이미지 | [`storage::images::run_with_report`](src/storage/images.rs)가 AES-256-GCM으로 이미지를 암호화하고, SQLCipher DB의 참조와 교체 실패 후 보존을 검증한다. | 공통 Rust 경로 | 공통 Rust 경로 |
 | S03 OS 키 저장소 | [`key_store::SystemKeyStore`](src/key_store.rs)를 통해 키를 저장하고 새 프로세스에서 DB를 연 뒤 키를 삭제한다. | Windows 자격 증명 관리자 API `CredWriteW`, `CredReadW`, `CredDeleteW` | `security-framework`를 통한 macOS Keychain |
 | S05 백업·복원 | [`storage::backup`](src/storage/backup.rs)이 별도 복구 키로 백업을 만들고, 복원한 SQLCipher DB와 암호화 사진을 재조회한다. | 공통 Rust 경로 | 공통 Rust 경로 |
-| S06 사진 디코딩 | [`storage::photos`](src/storage/photos.rs)가 JPEG·PNG·WebP를 Rust `image`로 읽고 HEIC를 OS별 디코더에 넘긴다. 관리 사본 재열람 후 방향과 픽셀 배치를 확인한다. | [`photos_windows::decode_heic`](src/storage/photos_windows.rs)가 COM을 통해 WIC의 HEIC 디코더를 사용한다. | [`photos_macos::decode_heic`](src/storage/photos_macos.rs)가 `swift`로 Image I/O를 호출하고 방향이 적용된 PNG를 돌려받는다. |
-| S06 화면 표시 | [Tauri 데모](#s06-tauri)가 HEIC 원본 직접 표시와 Rust·JavaScript 런타임 변환을 비교한다. CLI의 관리 사본 재열람 결과도 함께 표시할 수 있다. | Tauri WebView2 | Tauri WKWebView |
+| S06 사진 디코딩 | [`storage::photos`](src/storage/photos.rs)가 JPEG·PNG·WebP를 Rust `image`로 읽고 HEIC를 OS별 디코더에 넘긴다. 암호화해 저장한 사진을 다시 읽고 방향과 네 모서리의 색 배치를 확인한다. | [`photos_windows::decode_heic`](src/storage/photos_windows.rs)가 COM을 통해 WIC의 HEIC 디코더를 사용한다. | [`photos_macos::decode_heic`](src/storage/photos_macos.rs)가 `swift`로 Image I/O를 호출하고 방향이 적용된 PNG를 돌려받는다. |
+| S06 화면 표시 | [Tauri 데모](#s06-tauri)가 Rust에서 PNG로 변환, WebView에서 PNG로 변환, HEIC 그대로 표시를 비교한다. CLI에서 다시 읽은 사진의 미리보기와 오류도 표시할 수 있다. | Tauri WebView2 | Tauri WKWebView |
 
 ## CLI
 
@@ -75,7 +75,7 @@ cargo build --locked --manifest-path tooling/spikes/storage-key/Cargo.toml --tar
 
 ### 처음 실행할 때
 
-먼저 [S01-S03의 `all`](#s01-s03)을 실행해 이 기기에서 DB, 이미지 암호화, OS 키 저장소가 동작하는지 확인한다. 이후 [S05](#s05)로 같은 OS에서 백업·복원을, [S06](#s06)으로 사진 재열람을 각각 실행한다. CLI는 재실행 검증에서 자기 실행 파일을 새 프로세스로 시작한다. 앱에서 실험을 연결할 때는 라이브러리 진입점인 [`src/lib.rs`](src/lib.rs)를 참고한다.
+먼저 [S01-S03의 `all`](#s01-s03)을 실행해 이 기기에서 DB, 이미지 암호화, OS 키 저장소가 동작하는지 확인한다. 이후 [S05](#s05)로 같은 OS에서 백업·복원을, [S06](#s06)으로 암호화해 저장한 사진을 다시 읽는 검사를 실행한다. CLI는 재실행 검증에서 자기 실행 파일을 새 프로세스로 시작한다. 앱에서 실험을 연결할 때는 라이브러리 진입점인 [`src/lib.rs`](src/lib.rs)를 참고한다.
 
 ### 명령과 인자
 
@@ -84,7 +84,7 @@ cargo build --locked --manifest-path tooling/spikes/storage-key/Cargo.toml --tar
 | `all` 또는 인자 생략 | S01·S02·S03 연속 실행 |
 | `s01`, `s02`, `s03` | 해당 실험만 실행 |
 | [`s05 export`, `restore`, `verify`, `check`](#s05) | 암호화 백업 생성·복원·검증 |
-| [`s06 prepare`, `verify`](#s06) | 관리 사진 저장·재열람·미리보기 생성 |
+| [`s06 prepare`, `verify`](#s06) | 사진을 암호화해 저장하고, 다시 읽어 미리보기 생성 |
 
 스파이크는 명령 뒤에 **위치 인자**를 받는다. 아래 표에서 `<…>`는 넣어야 하는 값, `[…]`는 생략 가능한 값이다. 실제 명령에 괄호를 입력할 필요는 없다. `cargo run`으로 실행할 때는 Cargo 옵션을 `--` 앞에, 스파이크 명령과 인자를 `--` 뒤에 둔다. 전용 `--help` 옵션은 없으며, 잘못된 인자를 주면 사용법을 출력하고 종료 코드 1을 반환한다.
 
@@ -131,7 +131,7 @@ S01~S03은 통과 시 종료 코드 0, 실패 시 1을 반환한다. CLI가 만�
 
 | 항목 | 확인하는 동작 |
 | --- | --- |
-| S01 | SQLCipher가 버전을 반환한다. 별도 프로세스에서 정상 키로 읽을 수 있고 키가 없거나 잘못되면 읽기가 실패한다. 쓰기 실패 후 마지막 커밋이 보존된다. |
+| S01 | SQLCipher가 버전을 반환한다. 별도 프로세스에서 정상 키로 읽을 수 있고 키가 없거나 잘못되면 읽기가 실패한다. 저장에 실패해도 마지막으로 저장된 기록을 다시 읽을 수 있다. |
 | S02 | 복호화한 이미지가 원본과 바이트 단위로 일치하고, 잘못된 키와 변조된 이미지가 거부된다. 새 이미지를 준비한 뒤 참조 변경이 실패하면, DB를 다시 열었을 때 기존 이미지가 계속 조회된다. |
 | S03 | 별도 프로세스에서 OS 저장소의 키를 읽어 합성 DB를 복호화한다. 테스트 키를 삭제한 뒤 같은 읽기 경로가 키 누락을 반환하고 DB 파일의 내용이 유지된다. |
 
@@ -148,7 +148,7 @@ Windows와 macOS에서 만든 암호화 백업을 교환해 복원한다.
 | `s05 export` | `<새 백업 파일> <새 복구 키 파일>` | 현재 OS를 식별할 수 있는 합성 자료로 암호화 백업과 별도의 32바이트 복구 키 파일을 생성한다. 두 파일의 부모 폴더가 있어야 하며 기존 파일을 덮어쓰지 않는다. |
 | `s05 restore` | `<받은 백업 파일> <대응하는 복구 키 파일> <대상 폴더>` | 입력 파일을 검증한 뒤 대상 폴더를 필요하면 만든다. 첫 복원은 `default`, 다음 복원은 `restored-…` 보관함 이름을 출력한다. |
 | `s05 verify` | `<대상 폴더> <보관함 이름> <생성 OS> [새 PNG 경로]` | `restore`가 출력한 이름으로 보관함을 연다. 생성 OS는 `windows` 또는 `macos`를 사용한다. PNG 경로를 생략하면 결과만 출력한다. 지정하면 이미 존재하는 부모 폴더에 새 PNG를 저장한다. |
-| `s05 check` | 없음 | 무키·오키·손상·미지원 버전·필수 사진 누락과 손상·쓰기 실패를 재현하고, 기존 자료와 잠금 상태가 보존되는지 확인한다. |
+| `s05 check` | 없음 | 복구 키가 없거나 잘못된 경우, 백업 손상, 지원하지 않는 버전, 필수 사진 누락·손상, 쓰기 실패를 재현한다. 복원이 거부되고 기존 자료와 잠금 상태가 유지되는지 확인한다. |
 
 ### 1. 같은 OS에서 먼저 왕복 확인
 
@@ -185,7 +185,7 @@ run="$(mktemp -d "$spike/target/s05-macos.XXXXXXXX")" &&
 
 출력된 `S05:` 경로에서 복원한 합성 사진 `photo.png`를 열 수 있다. 교차 복원에 필요한 파일은 같은 경로의 `<생성 OS>.backup`과 `<생성 OS>.key` 두 개다.
 
-### 2. 받은 파일로 교차 복원 확인
+### 2. 준비된 백업 파일로 복원 확인
 
 암호화된 백업은 USB나 공유 폴더로 옮기고, 대응하는 복구 키 파일은 별도로 전달한다. 복원할 파일은 **복원할 기기의 `tooling/spikes/storage-key/target/` 바로 아래**에 둔다. Windows에는 `macos.backup`과 `macos.key`를 둔다. macOS에는 `windows.backup`·`windows.key`와 `macos.backup`·`macos.key` 두 쌍을 둔다. 기기 간에 옮긴 백업은 출발지와 도착지에서 SHA-256을 비교한다. Windows는 `Get-FileHash -Algorithm SHA256 <백업 경로>`, macOS는 `shasum -a 256 <백업 경로>`를 사용한다. 이 폴더는 Git에서 제외된다.
 
@@ -241,12 +241,12 @@ CLI에 `s05 check`를 전달하면 별도의 임시 폴더에서 기존 보관�
 
 ## S06
 
-사진을 읽어 방향을 확인하고, 재실행 후 암호화된 관리 사본을 다시 표시한다. 각 OS의 [저장소 루트](#cli)에서 해당 예제를 실행한다. 실행마다 새 사진 검증 폴더를 만든다. macOS의 HEIC 검증에는 Image I/O를 호출하는 `swift`가 필요하다.
+사진을 암호화해 저장한 뒤, 원본을 다른 폴더로 옮겨도 새 프로세스에서 저장된 사진을 다시 읽을 수 있는지 확인한다. 다시 읽은 사진의 방향을 검사하고 미리보기를 만든다. 각 OS의 [저장소 루트](#cli)에서 해당 예제를 실행한다. 실행마다 새 사진 검증 폴더를 만든다. macOS의 HEIC 검증에는 Image I/O를 호출하는 `swift`가 필요하다.
 
 | 명령 | 인자 | 동작 |
 | --- | --- | --- |
-| `s06 prepare` | `<새 실험 폴더>` | 부모 폴더 아래에 실험 폴더를 만들고, 디코딩이 성공한 사진의 암호화 사본과 DB 참조를 저장한다. 외부 원본은 다른 폴더로 옮기고, 실패한 형식은 결과에 남긴다. |
-| `s06 verify` | `<prepare에서 만든 폴더> <새 미리보기 폴더>` | 새 프로세스에서 관리 사본을 따라가 원본 바이트와 방향을 비교한다. 미리보기 폴더의 부모는 미리 만들어 둔다. PNG와 `results.json`을 남기고 형식 실패가 있으면 종료 코드 1을 반환한다. |
+| `s06 prepare` | `<새 실험 폴더>` | 부모 폴더 아래에 실험 폴더를 만들고, 디코딩에 성공한 사진을 암호화해 저장하고, 파일 경로를 DB에 기록한다. 외부 원본은 다른 폴더로 옮기고, 실패한 형식은 결과에 남긴다. |
+| `s06 verify` | `<prepare에서 만든 폴더> <새 미리보기 폴더>` | 새 프로세스가 DB에 기록된 경로에서 사진을 찾아 복호화한다. 사진 데이터가 원본과 일치하고 표시 방향이 올바른지 확인한다. 미리보기 폴더의 부모는 미리 만들어 둔다. PNG와 `results.json`을 남기고 형식 실패가 있으면 종료 코드 1을 반환한다. |
 
 `prepare` 성공 후에는 `verify`까지 실행해야 한다. `prepare`는 디코딩 실패가 있는 형식도 결과에 기록하고, `verify`에서 형식별 통과 여부를 출력한다.
 
@@ -279,7 +279,7 @@ run="$(mktemp -d "$spike/target/s06-macos.XXXXXXXX")" &&
 
 정방향 PNG·WebP는 **64×40**, 회전된 JPEG·HEIC는 **40×64**가 예상값이다. 네 모서리의 색 배치를 비교해 방향을 판정한다. 합성 자료는 동일한 네 가지 색을 가진 64×40 이미지에서 Pillow로 JPEG·PNG·WebP를, pillow-heif로 HEIC를 생성했다. JPEG·HEIC에는 90° 시계 방향 회전이 포함돼 있다.
 
-관리 파일 누락 시 오류를 화면에서 보고 싶다면, 준비가 끝난 별도 실험에서 `photos/png.enc`를 같은 폴더의 `png.enc.moved`로 옮긴 뒤 새 미리보기 경로로 `s06 verify`를 실행한다. PNG만 실패하고 나머지 정상 사본은 다시 열려야 한다.
+저장된 사진 파일이 없을 때 발생하는 오류를 화면에서 확인하려면, 준비가 끝난 별도 실험에서 `photos/png.enc`를 같은 폴더의 `png.enc.moved`로 옮긴 뒤 새 미리보기 경로로 `s06 verify`를 실행한다. PNG에만 파일을 찾을 수 없다는 오류가 표시되고 나머지 세 형식은 다시 읽을 수 있어야 한다.
 
 <a id="s06-tauri"></a>
 
@@ -303,13 +303,13 @@ npm run tauri --workspace=@haru-story/s06-preview -- dev --no-watch -- --locked
 
 | 화면 | 검증 경로 |
 | --- | --- |
-| **Rust에서 변환** | Tauri 명령 `s06_rust_png`가 기존 Rust 플랫폼 디코더로 HEIC를 읽고, PNG 바이트를 IPC로 Vue에 보낸다. Vue는 메모리의 PNG Blob을 `<img>`에 표시한다. |
-| **WebView에서 JavaScript로 변환** | Tauri 명령 `s06_original_heic`가 HEIC 원본 바이트를 IPC로 보낸다. Vue가 WebView에서 `heic-to/csp` 1.6.7로 디코딩해 PNG Blob을 만든 뒤 `<img>`에 표시한다. |
-| **WebView에서 HEIC 원본 직접 표시** | 같은 HEIC 바이트를 `image/heic` Blob으로 `<img>`에 바로 전달해 현재 WebView의 직접 표시 여부를 확인한다. |
+| **Rust에서 PNG로 변환** | Tauri 명령 `s06_rust_png`가 기존 Rust 플랫폼 디코더로 HEIC를 읽고, PNG 바이트를 IPC로 Vue에 보낸다. Vue는 메모리의 PNG Blob을 `<img>`에 표시한다. |
+| **WebView에서 PNG로 변환** | Tauri 명령 `s06_original_heic`가 HEIC 원본 바이트를 IPC로 보낸다. Vue가 WebView에서 `heic-to/csp` 1.6.7로 디코딩해 PNG Blob을 만든 뒤 `<img>`에 표시한다. |
+| **HEIC 그대로 표시** | 같은 HEIC 바이트를 `image/heic` Blob으로 `<img>`에 바로 전달해 현재 WebView의 직접 표시 여부를 확인한다. |
 
-두 변환 경로의 기대값은 **40×64**이며 방향 표식은 왼쪽 위, 오른쪽 위, 왼쪽 아래, 오른쪽 아래 순서로 파랑·빨강·노랑·초록이다. 직접 표시는 성공 여부를 따로 표시한다. 데모의 [Vite CSP](preview/vite.config.mjs)는 JavaScript 디코더의 Blob Worker와 두 변환 경로의 Blob 이미지를 허용한다. [Tauri 바이너리 응답](https://v2.tauri.app/develop/calling-rust/#returning-array-buffers) · [heic-to](https://github.com/hoppergee/heic-to)
+두 변환 경로의 예상 크기는 **40×64**다. 회전 후 왼쪽 위, 오른쪽 위, 왼쪽 아래, 오른쪽 아래의 색이 파랑·빨강·노랑·초록 순이면 방향이 맞다. 직접 표시는 성공 여부를 따로 표시한다. 데모의 [Vite CSP](preview/vite.config.mjs)는 JavaScript 디코더의 Blob Worker와 두 변환 경로의 Blob 이미지를 허용한다. [Tauri 바이너리 응답](https://v2.tauri.app/develop/calling-rust/#returning-array-buffers) · [heic-to](https://github.com/hoppergee/heic-to)
 
-#### CLI 관리 사본 재열람 결과도 표시하기
+#### 저장된 사진 다시 읽기 결과 표시하기
 
 [S06 CLI 절차](#s06)로 `results.json`과 PNG를 만든 뒤 **같은 터미널**에서 다시 데모를 시작한다. 기존 데모가 열려 있으면 종료한다. Windows와 macOS 모두 위의 S06 CLI 예제가 설정한 `$run`을 사용한다. 누락 실험을 했다면 새 `verify` 출력 폴더를 지정한다.
 
@@ -324,20 +324,20 @@ preview_dir="$(cd "$run/preview" && pwd -P)" &&
   HARU_S06_PREVIEWS="$preview_dir" npm run tauri --workspace=@haru-story/s06-preview -- dev --no-watch -- --locked
 ```
 
-**CLI 관리 사본 재열람 결과** 영역에 기존 `verify`의 PNG와 형식별 오류가 표시된다. 위의 세 HEIC 카드도 합성 원본으로 각각 실행된다.
+**저장된 사진 다시 읽기 결과** 영역에 CLI가 만든 PNG 미리보기와 형식별 오류가 표시된다. 위의 세 HEIC 카드도 합성 원본으로 각각 실행된다.
 
 
 ## Verification results
 
 | 항목 | Windows x64 | macOS arm64 및 교차 검증 |
 | --- | --- | --- |
-| S01–S03 | 3개 통과, 실패 0개. SQLCipher DB·이미지 재열람과 Windows 자격 증명 키 재조회·삭제를 확인했다. | 3개 통과, 실패 0개. 암호화 DB·이미지 재열람과 실패 시 보존, Keychain 키 재조회·삭제를 확인했다. |
-| S05 | Windows → Windows 및 macOS → Windows 복원·재조회 통과. 기본·별도 보관함과 `s05 check`의 자료·잠금 보존을 확인했다. | macOS → macOS 및 Windows → macOS 복원·재조회 통과. 별도 보관함 복원과 `s05 check`의 자료·잠금 보존을 확인했다. |
-| S06 Rust | JPEG·PNG·WebP·HEIC 디코딩, 방향, 관리 사본 재열람 통과. HEIF·HEVC 확장이 설치된 Windows 11 25H2에서 확인했다. 사본 누락 시 다른 첨부도 재열람했다. | 네 형식의 방향·재열람과 PNG 사본 누락 시 나머지 세 형식의 재열람을 확인했다. |
-| S06 Tauri 관리 사본 | WebView2에서 정상 미리보기 네 장, PNG 누락 오류와 나머지 미리보기 세 장을 확인했다. | WKWebView에서 정상 미리보기 네 장과 방향 표식 확인. PNG 사본 누락 오류의 화면 표시는 미검증이다. |
-| S06 Tauri HEIC 런타임 | Rust와 JavaScript 변환 모두 40×64 및 방향 표식 통과. 같은 HEIC 원본의 직접 표시는 실패했다. [Windows 실행 기록](verification/2026-12-15-windows-0372725-s06.md) | 새 데모의 두 변환 경로와 원본 직접 표시는 미검증이다. |
+| S01–S03 | 3개 통과, 실패 0개. SQLCipher DB와 이미지를 다시 읽고 Windows 자격 증명 키를 재조회·삭제하는 동작을 확인했다. | 3개 통과, 실패 0개. 암호화 DB와 이미지를 다시 읽고 실패 시 기존 자료를 유지하는 동작, Keychain 키 재조회·삭제를 확인했다. |
+| S05 | Windows → Windows 및 macOS → Windows 복원 통과. 새 보관함과 기존 보관함에서 기록과 사진을 각각 다시 읽었다. `s05 check`에서 기존 자료와 잠금 유지를 확인했다. | macOS → macOS 및 Windows → macOS 복원 통과. 새 보관함과 기존 보관함에서 기록과 사진을 각각 다시 읽었다. `s05 check`에서 기존 자료와 잠금 유지를 확인했다. |
+| S06 Rust | 암호화해 저장한 JPEG·PNG·WebP·HEIC를 다시 읽고 방향을 확인했다. HEIF·HEVC 확장이 설치된 Windows 11 25H2에서 확인했다. PNG 파일이 없어도 나머지 사진을 다시 읽었다. | 암호화해 저장한 네 형식을 다시 읽고 방향을 확인했다. PNG 파일이 없어도 나머지 세 형식을 다시 읽었다. |
+| S06 Tauri에서 CLI 결과 표시 | WebView2에서 정상 미리보기 네 장, PNG 누락 오류와 나머지 미리보기 세 장을 확인했다. | WKWebView에서 정상 미리보기 네 장, PNG 누락 오류와 나머지 미리보기 세 장을 확인했다. |
+| S06 Tauri HEIC 표시 방식 비교 | Rust와 JavaScript 변환 모두 40×64로 표시됐고 네 모서리의 색 위치가 예상과 일치했다. 같은 HEIC 원본의 직접 표시는 실패했다. [Windows 실행 기록](verification/2026-12-15-windows-0372725-s06.md) | Rust·Image I/O 변환, WebView JavaScript 변환, WKWebView 원본 직접 표시 모두 40×64로 표시됐고 네 모서리의 색 위치가 예상과 일치했다. |
 
-S05의 네 생성·복원 조합을 모두 확인했다. 실제 OS 간 전송은 양 방향의 송신본·수신본 SHA-256 대조가 남아 있다. 환경, 명령과 관찰 결과는 [2026-12-13 Windows 실행 기록](verification/2026-12-13-windows-5dbe488.md), [2026-12-13 macOS 실행 기록](verification/2026-12-13-macos-6e4747a.md), [Windows 기존 검증 기록](verification/windows-existing-results.md)에 있다. 새 실행은 `verification/`에 날짜·OS·기준 커밋으로 식별되는 파일로 추가하고 이 표를 갱신한다.
+S05의 네 생성·복원 조합을 모두 확인했다. Mac에 보관된 기존 macOS 백업의 SHA-256은 Windows 수신 기록과 일치했다. Windows → macOS에 사용한 백업의 Windows 출발지 해시 대조는 남아 있다. 환경, 명령과 관찰 결과는 [2026-12-16 macOS 재검증](verification/2026-12-16-macos-a48f452.md), [2026-12-13 Windows 실행 기록](verification/2026-12-13-windows-5dbe488.md), [2026-12-13 macOS 실행 기록](verification/2026-12-13-macos-6e4747a.md), [Windows 기존 검증 기록](verification/windows-existing-results.md)에 있다. 새 실행은 `verification/`에 날짜·OS·기준 커밋으로 식별되는 파일로 추가하고 이 표를 갱신한다.
 
 실제 장치 중단·전원 손실, Tauri 제품 앱의 저장 경로, iOS·Android 빌드 및 실행은 후속 검증 범위다.
 
@@ -422,8 +422,8 @@ Android Keystore 키는 앱 프로세스로 내보낼 수 없으므로, Android 
 | `Cargo.toml`, `Cargo.lock` | `rusqlite`의 SQLCipher·OpenSSL 번들 기능과 플랫폼별 키 저장소 의존성을 지정한다. |
 | `src/lib.rs` | CLI와 별도로 각 플랫폼의 테스트 앱에서 호출할 수 있는 Rust 라이브러리 진입점이다. |
 | `src/main.rs` | 데스크톱 CLI에서 개별·전체 실험을 실행하고, 재실행을 확인할 때는 같은 바이너리를 별도 프로세스로 기동한다. |
-| `src/storage/sqlite.rs` | S01 SQLCipher 연결, 재열람, 키 오류와 트랜잭션 롤백을 검증한다. |
+| `src/storage/sqlite.rs` | S01에서 SQLCipher 연결, DB 다시 읽기, 키 오류와 트랜잭션 롤백을 검증한다. |
 | `src/storage/images.rs` | S02 AES-256-GCM 이미지 왕복과 참조 트랜잭션 실패를 검증한다. |
 | `src/key_store.rs` | S03 공통 검증과 Windows 자격 증명 관리자 및 macOS·iOS Keychain 구현을 제공한다. |
 | `src/storage/backup.rs` | S05의 백업 생성·복원과 실패 보존을 검증한다. |
-| `src/storage/photos.rs`, `fixtures/`, `preview/` | S06의 합성 사진 디코딩, 관리 사본 재열람, 독립 Tauri 데모의 HEIC 변환과 직접 표시를 검증한다. |
+| `src/storage/photos.rs`, `fixtures/`, `preview/` | S06에서 합성 사진을 디코딩하고 암호화해 저장한 사진을 다시 읽는다. 독립 Tauri 데모는 HEIC 변환과 직접 표시를 검증한다. |

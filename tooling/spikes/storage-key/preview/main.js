@@ -4,9 +4,9 @@ import { createApp, h, onMounted, onUnmounted, reactive, ref } from 'vue';
 const RuntimePreview = {
   setup() {
     const paths = reactive([
-      { id: 'rust', title: 'Rust에서 변환', state: 'pending', src: '', bytes: 0, message: '' },
-      { id: 'javascript', title: 'WebView에서 JavaScript로 변환', state: 'pending', src: '', bytes: 0, message: '' },
-      { id: 'direct', title: 'WebView에서 HEIC 원본 직접 표시', state: 'pending', src: '', bytes: 0, message: '' },
+      { id: 'rust', title: 'Rust에서 PNG로 변환', state: 'pending', src: '', bytes: 0, message: '' },
+      { id: 'javascript', title: 'WebView에서 PNG로 변환', state: 'pending', src: '', bytes: 0, message: '' },
+      { id: 'direct', title: 'HEIC 그대로 표시', state: 'pending', src: '', bytes: 0, message: '' },
     ]);
     const [rust, javascript, direct] = paths;
     let active = true;
@@ -55,7 +55,7 @@ const RuntimePreview = {
 
     return () => h('section', [
       h('h1', 'S06 HEIC 미리보기'),
-      h('p', '같은 합성 HEIC로 비교합니다. 예상 크기는 40×64이며 방향 표식은 왼쪽 위부터 파랑, 빨강, 노랑, 초록입니다.'),
+      h('p', '같은 HEIC 테스트 사진으로 비교합니다. 예상 크기는 40×64입니다. 왼쪽 위, 오른쪽 위, 왼쪽 아래, 오른쪽 아래 색이 파랑, 빨강, 노랑, 초록 순이면 방향이 맞습니다.'),
       h('div', { class: 'preview-grid' }, paths.map((path) => h('section', {
         key: path.id, class: 'preview-card', id: path.id, 'data-state': path.state,
       }, [
@@ -64,7 +64,7 @@ const RuntimePreview = {
         path.bytes > 0 && h('p', `IPC로 받은 ${path.id === 'rust' ? 'PNG' : 'HEIC'} ${path.bytes}바이트`),
         path.src && h('img', {
           src: path.src,
-          alt: `${path.title} 결과의 방향 표식`,
+          alt: `${path.title} 결과의 회전 확인용 색 배치`,
           hidden: path.state === 'unsupported' || path.state === 'error',
           onLoad: ({ currentTarget: image }) => {
             path.state = 'loaded';
@@ -103,7 +103,8 @@ const CliPreview = {
       });
 
     return () => [
-      h('h2', 'CLI 관리 사본 재열람 결과'),
+      h('h2', '저장된 사진 다시 읽기 결과'),
+      h('p', 'CLI에서 다시 읽은 사진의 미리보기와 오류를 표시합니다.'),
       pending.value && h('p', { role: 'status' }, '결과를 읽는 중'),
       failure.value && h('p', { role: 'alert' }, failure.value),
       h('ul', photos.value.map((photo) =>
@@ -113,7 +114,7 @@ const CliPreview = {
             ? h('p', { role: 'alert' }, photo.error)
             : h('img', {
                 src: photo.preview,
-                alt: `${photo.format.toUpperCase()} 복원 사진의 방향 표식`,
+                alt: `다시 읽은 ${photo.format.toUpperCase()} 사진의 회전 확인용 색 배치`,
                 onError: () => {
                   photo.error = '미리보기 PNG를 열 수 없습니다.';
                 },
