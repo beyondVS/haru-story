@@ -41,7 +41,7 @@ fn pass(label: &str) {
     println!("  PASS {label}");
 }
 
-/// 초기 저장, 재실행 후 조회, 쓰기 실패 후 마지막 커밋 보존을 차례로 검증한다.
+/// 초기 저장, 재실행 후 조회, 저장 실패 후 기존 기록 보존을 차례로 검증한다.
 fn run_sqlite(workspace: &Path) -> Result {
     let path = workspace.join("diary.db");
     let version = sqlite::prepare(&path)?;
@@ -50,7 +50,7 @@ fn run_sqlite(workspace: &Path) -> Result {
     sqlite::simulate_failed_save(&path)?;
     pass("중복 키로 쓰기 오류 유도");
     run_child(&[OsStr::new("__db-committed"), path.as_os_str()])?;
-    pass("쓰기 오류 후 마지막 커밋 보존");
+    pass("저장 실패 후 마지막으로 저장된 기록을 다시 읽음");
     Ok(())
 }
 
@@ -119,7 +119,7 @@ fn run() -> Result<bool> {
         [Some("s05"), Some("check")] => {
             let workspace = tempfile::tempdir()?;
             backup::check_failures(workspace.path())?;
-            println!("  PASS 무키·오키·손상·사진 누락 및 손상·버전 오류·쓰기 실패 거부와 기존 자료·잠금 보존");
+            println!("  PASS 복구 키가 없거나 틀릴 때, 백업·사진·버전 오류 또는 쓰기 실패가 있을 때 복원을 거부하고 기존 자료와 잠금을 유지함");
             return Ok(true);
         }
         [Some("s06"), Some("prepare"), _] => {

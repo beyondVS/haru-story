@@ -1,4 +1,4 @@
-//! S06 사진 디코딩, 방향 처리, 암호화 관리 사본 재열람을 확인한다.
+//! S06에서 암호화해 저장한 사진을 다시 읽고 디코딩과 방향을 확인한다.
 
 use std::{fs, io, io::Cursor, path::Path};
 
@@ -61,7 +61,7 @@ fn verify_orientation(format: &str, photo: &DynamicImage) -> Result {
     for ((x, y), index) in positions.into_iter().zip(order) {
         let pixel = photo.get_pixel(x, y).0;
         verify(
-            "방향 표식의 위치가 다릅니다.",
+            "회전 후 사진의 네 모서리 색 위치가 예상과 다릅니다.",
             pixel
                 .iter()
                 .zip(colors[index])
@@ -145,15 +145,16 @@ struct PhotoResult {
 
 fn reopen(workspace: &Path, cipher: &Aes256Gcm, file: &str) -> Result<Vec<u8>> {
     let encrypted = fs::read(workspace.join(file)).map_err(|error| {
-        io::Error::new(
-            error.kind(),
-            format!("관리 사본을 읽을 수 없습니다: {error}"),
-        )
+        let message = match error.kind() {
+            io::ErrorKind::NotFound => "저장된 사진 파일을 찾을 수 없습니다",
+            _ => "저장된 사진 파일을 읽을 수 없습니다",
+        };
+        io::Error::new(error.kind(), format!("{message}: {error}"))
     })?;
     images::decrypt(cipher, &encrypted)
 }
 
-/// 재실행 후 DB 참조로 관리 사진을 읽어 미리보기 PNG와 형식별 결과를 생성한다.
+/// 재실행 후 DB 참조로 암호화해 저장한 사진을 읽어 미리보기 PNG와 형식별 결과를 생성한다.
 /// 모든 형식이 통과했을 때만 `true`를 반환한다.
 pub fn verify_reopened(workspace: &Path, previews: &Path) -> Result<bool> {
     fs::create_dir(previews)?;
@@ -183,7 +184,10 @@ pub fn verify_reopened(workspace: &Path, previews: &Path) -> Result<bool> {
                     .try_exists()?,
             )?;
             let bytes = reopen(workspace, &cipher, &file)?;
-            verify("복호화한 관리 사본이 원본과 다릅니다.", bytes == expected)?;
+            verify(
+                "저장된 사진을 복호화한 데이터가 원본과 다릅니다.",
+                bytes == expected,
+            )?;
             let photo = decode(format, &bytes)?;
             verify_orientation(format, &photo)?;
             let filename = format!("{format}.png");
@@ -192,7 +196,7 @@ pub fn verify_reopened(workspace: &Path, previews: &Path) -> Result<bool> {
         })();
         match checked {
             Ok(filename) => {
-                println!("  PASS {format}: 방향 및 관리 사본 재열람");
+                println!("  PASS {format}: 암호화해 저장한 사진을 다시 읽고 방향 확인");
                 report.push(PhotoResult {
                     format: format.into(),
                     preview: Some(filename),
@@ -213,7 +217,7 @@ pub fn verify_reopened(workspace: &Path, previews: &Path) -> Result<bool> {
     verify("첨부 실패 후 기존 본문이 달라졌습니다.", body == DIARY)?;
     let missing = tempfile::tempdir()?;
     verify(
-        "관리 사본 누락 오류가 발생하지 않았습니다.",
+        "저장된 사진 파일을 찾을 수 없다는 오류가 발생하지 않았습니다.",
         matches!(
             reopen(missing.path(), &cipher, "png.enc"),
             Err(error) if error.downcast_ref::<io::Error>().is_some_and(
@@ -221,7 +225,7 @@ pub fn verify_reopened(workspace: &Path, previews: &Path) -> Result<bool> {
             )
         ),
     )?;
-    println!("  PASS 잘린 사진·형식 불일치·사본 누락 거부 및 본문 보존");
+    println!("  PASS 잘린 사진, 형식이 다른 사진, 파일이 없는 사진을 거부하고 기존 본문을 유지함");
     write_new(
         &previews.join("results.json"),
         &serde_json::to_vec(&report)?,
