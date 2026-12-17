@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>하루의 이야기 | 개발 진행 분석 보고서</title>
+  <style>
+    :root {
+      --ink: #192938;
+      --muted: #506070;
+      --line: #d9e0e5;
+      --teal: #006858;
+      --risk: #993c20;
+      --soft: #f3f6f8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #edf2f5;
+      color: var(--ink);
+      font: 1rem/1.6 Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      letter-spacing: -.02em;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    main { max-width: 74rem; margin: auto; padding: 2rem 2rem 3rem; }
+    header { border-top: 4px solid var(--ink); }
+    .meta { display: flex; justify-content: space-between; margin: .75rem 0; font-size: .9rem; color: var(--muted); }
+    h1, h2, h3, p, figure, dl, dd { margin: 0; }
+    h1, h2, h3 { line-height: 1.35; text-wrap: balance; letter-spacing: -.04em; }
+    h1 { font-size: clamp(1.75rem, 4vw, 2.35rem); }
+    h2 { display: flex; align-items: center; gap: .8rem; font-size: clamp(1.25rem, 3vw, 1.65rem); margin-bottom: 1rem; }
+    h2 span {
+      flex: none;
+      padding: .4rem .6rem;
+      border-radius: .55rem;
+      background: var(--teal);
+      color: white;
+      font-size: 1rem;
+      font-variant-numeric: tabular-nums;
+    }
+    h3 { font-size: 1.2rem; margin-bottom: .35rem; }
+    section {
+      margin-top: 1.75rem;
+      padding: clamp(1.25rem, 3vw, 2rem);
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      background: white;
+      box-shadow: 0 4px 12px rgb(25 41 56 / 6%);
+    }
+    a { color: var(--teal); text-underline-offset: .18em; }
+    a:focus-visible, summary:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+    .brief { margin-top: 1rem; padding: .85rem 1.15rem; background: var(--soft); }
+    dl > div { display: grid; grid-template-columns: 6.8rem 1fr; gap: .7rem; padding: .23rem 0; }
+    dt { font-weight: 700; }
+    .good { color: var(--teal); }
+    .risk { color: var(--risk); }
+    .evidence { margin-top: .7rem; font-size: .88rem; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    th, td { text-align: left; padding: .72rem .9rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    thead th { background: var(--soft); }
+    .analysis { margin: 1rem 0; }
+    .analysis th:first-child { width: 16%; }
+    .analysis thead th:nth-child(2) { color: var(--teal); background: #e9f5f0; }
+    .analysis thead th:last-child { color: var(--risk); background: #fcf0e9; }
+    .action { padding-left: 1rem; border-left: 3px solid var(--teal); }
+    .action strong { color: var(--teal); margin-right: .6rem; }
+    details { margin-top: 1rem; font-size: .94rem; color: var(--muted); }
+    summary { cursor: pointer; color: var(--muted); font-weight: 700; }
+    details p { margin-top: .6rem; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin: 1.35rem 0 1rem; }
+    .pair article { min-width: 0; }
+    .pair p { color: var(--muted); }
+    .diagram { margin: 1rem 0 .85rem; font-size: .94rem; }
+    .diagram th, .diagram td { text-align: center; vertical-align: middle; border: 2px solid white; padding: .45rem .25rem; height: 3rem; }
+    .diagram th:first-child { width: 21%; background: var(--soft); font-size: .94em; }
+    .diagram td { background: #eef3fa; color: #27476d; }
+    .diagram .b { background: #e5f3ed; color: #115a4e; }
+    .diagram .joint { background: #2e4254; color: white; font-weight: 700; }
+    .pair dl > div { grid-template-columns: 5rem 1fr; border-top: 1px solid var(--line); padding: .55rem 0; }
+    .steps th:first-child { width: 17%; }
+    .steps tbody th { background: var(--soft); }
+    .steps td[colspan] { background: #e9f5f0; color: #104d42; text-align: center; font-weight: 700; }
+    .steps { margin: 1.1rem 0; }
+    footer { margin-top: 1.5rem; padding: 1rem 0; border-top: 2px solid var(--ink); }
+    footer strong { margin-right: 1rem; }
+    @media (max-width: 920px) {
+      main { padding: 1.25rem; }
+      .pair { grid-template-columns: 1fr; gap: 1.5rem; }
+    }
+    @media (max-width: 640px) {
+      main { padding: 1rem .65rem; }
+      section { margin-top: 1.25rem; padding: 1.15rem .85rem; }
+      .brief { padding: .65rem .8rem; }
+      dl > div { grid-template-columns: 4.8rem 1fr; gap: .35rem; }
+      .analysis, .analysis tbody, .analysis tr, .analysis td, .analysis tbody th { display: block; }
+      .analysis thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .analysis tbody th:first-child { width: 100%; background: var(--soft); padding: .4rem .65rem; }
+      .analysis td { display: grid; grid-template-columns: 4.8rem 1fr; gap: .35rem; padding: .45rem 0; border: 0; }
+      .analysis td::before { content: "분석"; color: var(--teal); font-weight: 700; }
+      .analysis td:last-child::before { content: "예상 문제"; color: var(--risk); }
+      .analysis tr + tr { margin-top: .7rem; }
+      .steps { font-size: .89rem; }
+      .steps th:first-child { width: 20%; }
+      .steps td, .steps th { padding: .5rem .35rem; }
+      .diagram { font-size: .86rem; }
+      footer strong { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="meta"><strong>하루의 이야기 · 팀 리뷰</strong><time datetime="2026-12-17">2026. 12. 17.</time></div>
+      <h1>개발 진행 분석 보고서</h1>
+      <dl class="brief">
+        <div><dt>현재 상태</dt><dd>암호화 저장 실험과 일기 화면 시안은 각각 동작한다. <strong>제품 앱에서 저장하고 재실행해 읽는 흐름은 아직 연결되지 않았다.</strong></dd></div>
+        <div><dt class="risk">주요 위험</dt><dd>기존 합의의 범위를 다시 확인하는 데 시간이 들고, 저장 기반이 늦어지면 화면 담당자의 실제 조회 시험도 늦어진다.</dd></div>
+        <div><dt class="good">권고</dt><dd>정책의 기준 문서를 정하고, 저장 기반과 화면을 병행한다. 시험 DB가 열리면 작성과 조회로 역할을 나눈다.</dd></div>
+      </dl>
+      <p class="evidence">12월 1~17일 병합 제외 23개 커밋 중 16개는 Markdown만 변경했다. 제품 영역의 마지막 변경은 11월 30일이다. 커밋 수만으로 문서화에 따른 지연 시간은 판단할 수 없다.</p>
+    </header>
+
+    <section id="docs">
+      <h2><span>01</span>문서화 · 같은 정책을 여러 곳에서 관리한다</h2>
+      <dl>
+        <div><dt class="good">장점</dt><dd>요구사항은 사용자에게 보장할 동작을, 설계는 예외 처리를, 시험 기록은 실제 확인한 범위를 보여준다.</dd></div>
+        <div><dt class="risk">단점</dt><dd>같은 정책이 여러 문서에 반복되면 <strong>어떤 설명이 최신이고 어디까지 고쳐야 하는지</strong> 매번 대조해야 한다.</dd></div>
+      </dl>
+      <table class="analysis" aria-label="문서 관리 현황과 예상 문제">
+        <thead><tr><th scope="col">작업</th><th scope="col">현재 상태와 분석</th><th scope="col">예상되는 문제</th></tr></thead>
+        <tbody>
+          <tr>
+            <th scope="row">기능 추가</th>
+            <td>‘입력 유지’의 범위가 화면에 남은 내용과 재실행 후 복구되는 내용으로 나뉘어 있다.</td>
+            <td>기존에 보장한 동작을 새로 설계하거나, 아직 구현하지 않은 복구 기능을 이미 지원한다고 오해할 수 있다.</td>
+          </tr>
+          <tr>
+            <th scope="row">정책 변경</th>
+            <td>저장 실패 시 동작을 요구사항, 공통 규칙, 화면 시험 기록, 저장 명세에서 각각 설명한다.</td>
+            <td>일부만 고치면 설명이 서로 어긋난다. 모두 다시 쓰면 작은 변경에도 문서 검토가 길어진다.</td>
+          </tr>
+          <tr>
+            <th scope="row">구현·리뷰</th>
+            <td>12월 16일 승인한 초기화 계약과 17일 초안에 포함된 저장·조회 계약은 범위가 다르다. 승인 당시 버전은 확인되지 않는다.</td>
+            <td>이미 승인한 사항을 다시 논의하거나, 검토가 남은 세부 동작까지 확정된 것으로 보고 구현할 수 있다.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="action"><strong>개선안</strong>제품 정책은 요구사항에 한 번만 정의한다. 설계에는 추가 규칙만 적고, 백로그에는 승인 범위와 기준 커밋을 구현·검증 상태와 구분해 남긴다.</p>
+      <details>
+        <summary>근거 보기 · 저장 실패 후 입력 보존과 복구 범위</summary>
+        <p><a href="https://github.com/beyondVS/haru-story/blob/11dd4e7/docs/product/mvp-requirements.md#L84">REC-08</a>과 <a href="https://github.com/beyondVS/haru-story/blob/11dd4e7/docs/product/domain-rules.md#L10">DR-02</a>는 실패한 입력을 편집 화면에, 마지막 정상본을 목록과 상세에 유지하도록 정한다. <a href="https://github.com/beyondVS/haru-story/blob/11dd4e7/docs/design/f04/README.md#L49-L54">Design Lab</a>은 이 동작을 합성 자료로 확인했다. <a href="https://github.com/beyondVS/haru-story/blob/705e465/specs/f05/spec.md#L81-L88">F05 명세 초안</a>에서 재실행 후 복구하는 범위는 마지막 임시 저장에 성공한 편집본까지다.</p>
+        <p>12월 16일 회의에서는 F05 상세 설계와 F05–F06 초기화 계약을 승인했다. 17일 초안에는 F07 저장·조회까지 포함됐다. <a href="https://github.com/beyondVS/haru-story/blob/11dd4e7/docs/delivery/feature-backlog.md">기능 백로그</a>에서 각 기능의 범위를 확인할 수 있다.</p>
+        <p>Git 집계 기준은 main 11dd4e7과 F05 브랜치 705e465를 포함한 전체 브랜치다. 제품 영역은 apps, services, contracts로 한정했다. 별도 저장 실험과 Design Lab 작업은 이 범위 밖에 있다.</p>
+      </details>
+    </section>
+
+    <section id="compare">
+      <h2><span>02</span>병렬 개발 · 두 사람이 조율해야 할 지점은 어디인가?</h2>
+      <p>일기 작성과 조회를 기준으로 비교했다. 두 열을 가로지르는 <strong>짙은 영역</strong>은 두 사람이 함께 결정할 부분이다.</p>
+      <div class="pair">
+        <article>
+          <h3>계약 우선 · 화면과 저장소로 분담</h3>
+          <p>Vue와 Rust가 주고받을 데이터를 먼저 정한다. B는 화면을, A는 저장과 조회를 맡는다.</p>
+          <table class="diagram" aria-label="계약 우선 역할 분담">
+            <thead><tr><th scope="col">계층</th><th scope="col">일기 작성</th><th scope="col">일기 조회</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Vue</th><td colspan="2" class="b">B · 작성, 목록, 상세 화면</td></tr>
+              <tr><th scope="row">Tauri IPC</th><td colspan="2" class="joint">공동 · 요청 필드와 응답, 오류 규약</td></tr>
+              <tr><th scope="row">Rust</th><td colspan="2">A · 저장과 조회 처리</td></tr>
+              <tr><th scope="row">SQLite</th><td colspan="2">A · 암호화 DB 관리</td></tr>
+            </tbody>
+          </table>
+          <dl>
+            <div><dt class="good">장점</dt><dd>DB가 없어도 B는 예시 응답으로 저장 실패와 재시도 화면을 시험할 수 있다.</dd></div>
+            <div><dt>단점</dt><dd>화면을 만들기 전에 필드를 정해야 한다. 규약이 달라지면 양쪽 코드를 함께 고쳐야 한다.</dd></div>
+            <div><dt class="risk">예상 문제</dt><dd>목록에 수정 시각이 필요해지면 B는 A가 조회 응답을 바꿀 때까지 실제 표시를 확인할 수 없다.</dd></div>
+          </dl>
+        </article>
+        <article>
+          <h3>기능 우선 · 작성과 조회로 분담</h3>
+          <p>A는 작성부터 저장까지, B는 목록부터 상세 조회까지 맡는다. 각자 화면과 Rust 명령을 함께 구현한다.</p>
+          <table class="diagram" aria-label="기능 우선 역할 분담">
+            <thead><tr><th scope="col">계층</th><th scope="col">A · 일기 작성</th><th scope="col">B · 일기 조회</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Vue</th><td>작성 화면</td><td class="b">목록·상세 화면</td></tr>
+              <tr><th scope="row">Tauri IPC</th><td>저장 명령</td><td class="b">조회 명령</td></tr>
+              <tr><th scope="row">Rust</th><td>입력 검증·쓰기</td><td class="b">목록·상세 읽기</td></tr>
+              <tr><th scope="row">SQLite</th><td colspan="2" class="joint">공동 · 테이블 구조, 기록 ID, 완료 기준</td></tr>
+            </tbody>
+          </table>
+          <dl>
+            <div><dt class="good">장점</dt><dd>DB에 수정 시각이 이미 있다면 B가 조회 명령과 화면을 함께 변경할 수 있다.</dd></div>
+            <div><dt>단점</dt><dd>둘 다 Vue와 Rust를 다뤄야 한다. 공통 DB를 열 수 있어야 실제 조회 시험이 가능하다.</dd></div>
+            <div><dt class="risk">예상 문제</dt><dd>수정 시각을 새로 저장해야 한다면 DB 구조와 A의 쓰기 방식까지 함께 조율해야 한다.</dd></div>
+          </dl>
+        </article>
+      </div>
+    </section>
+
+    <section id="plan">
+      <h2><span>03</span>추천 방식 · 공통 DB가 준비되면 기능별로 전환</h2>
+      <dl>
+        <div><dt>선택 이유</dt><dd>두 사람 모두 Rust를 익히는 단계다. A는 기존 저장 실험을, B는 화면 시안을 활용하면 공통 DB가 완성되기 전에도 각자 개발을 시작할 수 있다.</dd></div>
+        <div><dt class="good">장점</dt><dd>처음에는 각자 준비할 수 있는 일을 맡고, 이후에는 화면과 Rust 명령을 한 사람이 함께 변경한다.</dd></div>
+        <div><dt class="risk">예상 문제</dt><dd>저장 기반의 범위가 계속 늘면 B는 예시 데이터로만 작업하고 Rust 경험은 A에게 집중된다.</dd></div>
+      </dl>
+      <table class="steps" aria-label="혼합형 역할 분담과 전환 기준">
+        <thead><tr><th scope="col">단계</th><th scope="col">개발자 A</th><th scope="col">개발자 B</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">선행 검증</th><td>S07 파일 선택·취소·권한 시험 주도</td><td>S13 실제 WebView 한글 입력 시험 주도</td></tr>
+          <tr><th scope="row">공동 확인</th><td colspan="2">두 OS에서 개발 환경(F01)을 재현하고 S07·S13 결과를 대조한다.</td></tr>
+          <tr><th scope="row">기반 준비</th><td>암호화 DB 초기화와 최소 일기 테이블</td><td>Vue 공통 화면과 합성 데이터 기반 목록</td></tr>
+          <tr><th scope="row">전환 기준</th><td colspan="2">각자 같은 구조의 시험 DB를 열고 합성 일기 한 건을 읽을 수 있으면 역할을 바꾼다.</td></tr>
+          <tr><th scope="row">기능 구현</th><td>작성 화면부터 실제 저장과 실패 처리까지</td><td>시험 DB를 사용해 목록부터 상세 조회까지</td></tr>
+          <tr><th scope="row">첫 시연</th><td colspan="2">오프라인에서 일기를 저장하고 앱을 다시 열어 같은 ID와 본문이 한 건만 표시되는지 확인한다.</td></tr>
+        </tbody>
+      </table>
+      <p class="action"><strong>DB 준비가 늦어지면</strong>B는 수정 실패 전후에 기존 일기와 현재 입력이 각각 유지되는지 확인할 시험 데이터를 준비한다. 실제 DB가 열리면 두 사람이 함께 검증하고 다음 기능에서 구현과 검증 역할을 바꾼다.</p>
+    </section>
+    <footer><strong>회의에서 정할 사항</strong>정책과 승인 내역을 기록할 위치 · 첫 시연까지의 A와 B 담당자 · 양 OS 시연일</footer>
+  </main>
+</body>
+</html>
