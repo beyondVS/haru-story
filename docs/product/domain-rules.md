@@ -30,7 +30,7 @@
 
 ## 디자인 적용 기준
 
-[시안 README](../design/desktop-v2/README.md)와 [v2 검토](../design/desktop-v2/review-v2.md)를 시각 기준으로 활용한다. 구현 기준은 Baseline과 승인 결정이다. [최종 검토의 화면 01~19 대조 및 관리자 화면 누락](mvp-requirements-review.md#4-데스크톱-시안-19개-직접-대조)을 해당 Feature의 UI 명세에서 계속 적용한다.
+[시안 README](../design/README.md)와 [v2 검토](../archive/design/desktop-v2/review-v2.md)를 시각 기준으로 활용한다. 구현 기준은 Baseline과 승인 결정이다. [최종 검토의 화면 01~19 대조 및 관리자 화면 누락](mvp-requirements-review.md#4-데스크톱-시안-19개-직접-대조)을 해당 Feature의 UI 명세에서 계속 적용한다.
 
 | 화면 | 적용 기준과 영향 |
 | --- | --- |
