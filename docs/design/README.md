@@ -2,7 +2,7 @@
 
 [화면별 적용 기준](#화면별-적용-기준) · [UI 개발 가이드](ui-guide.md) · [이미지 포함 열람본](ui-guide.html) · [Design Lab](design-lab/README.md)
 
-[승인 요구사항](../product/mvp-requirements.md)과 [공통 정책](../product/domain-rules.md)을 우선한다. 시안은 배치와 시각 표현의 기준이다. 가격·횟수·날짜·진행률 등의 예시 수치를 제품 정책으로 사용하지 않는다.
+[승인 요구사항](../product/requirements.md)과 [공통 정책](../product/policies.md)을 우선한다. 시안은 배치와 시각 표현의 기준이다. 가격·횟수·날짜·진행률 등의 예시 수치를 제품 정책으로 사용하지 않는다.
 
 ## 전체 흐름
 

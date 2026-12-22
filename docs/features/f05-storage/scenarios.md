@@ -65,7 +65,7 @@
 | 선행 | 확인된 증거 | 남은 조건 |
 | --- | --- | --- |
 | F01 | [macOS 재현](../../delivery/f01-environment-reproduction.md)에서 `6015812`의 품질 검사·Tauri 실행을 확인했다. Windows 빌드·실행은 별도 환경 보고가 있다. | 같은 커밋의 Windows OS·도구·명령과 결과를 대조한다(Q-02·Q-04). |
-| F02 | [D-095·D-096](../../decisions/decision-log.md), [DR-01~07](../../product/domain-rules.md), [공통 아키텍처](../../architecture/overview.md#선행-검증과-상세-결정). | 승인된 공통 규칙을 적용한다. |
+| F02 | [D-095·D-096](../../decisions/decision-log.md), [DR-01~07](../../product/policies.md), [공통 아키텍처](../../architecture/overview.md#선행-검증과-상세-결정). | 승인된 공통 규칙을 적용한다. |
 | S01·S02·S03·S05 | [Spike 절차](../../../tooling/spikes/storage-key/README.md), [macOS 기록](../../../tooling/spikes/storage-key/verification/2026-12-13-macos-6e4747a.md), [Windows 기록](../../../tooling/spikes/storage-key/verification/2026-12-13-windows-5dbe488.md). 양 OS SQLCipher·관리 파일·OS 키와 양방향 복원 기록이 있다. | CLI 결과를 제품 Tauri 패키지·키 접근·파일 영속성 검증에 연결한다. 양방향 전송 해시 대조는 해당 기록에서 미완료다. |
 | S07 | 기준 커밋과 확인한 F03 후속 기록에서 양 OS 통과 증거 또는 승인 대안을 찾지 못했다. S06은 관리 사본 디코딩과 Tauri 표시 증거다. | [S07 시험](scenarios.md#s07-착수-증거)으로 양 OS 실제 파일 선택·취소, 앱 관리 경로·입출력·권한 실패를 확인하거나 승인 대안을 연결한다. [아키텍처의 F05 착수 규칙](../../architecture/overview.md#선행-검증과-상세-결정)이 제품 초기화·저장·파일 명령 연결에 적용된다. |
 | F04·S13 | [F04 대표 화면과 시험](../../design/design-lab/README.md#f01과-s13)을 기준으로 F06·F07 상태를 리뷰할 수 있다. | 양 OS 실 WebView 한글 입력·키보드 등 S13 증거는 F07의 별도 착수 조건이다. |

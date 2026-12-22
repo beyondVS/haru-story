@@ -1,6 +1,18 @@
-# 하루의 이야기 — M1/F02 공통 아키텍처
+# 시스템 아키텍처
 
-**상태: 설계 승인 완료(D-096).** 기준 커밋은 `e7eeb3b69cbab596b63f7e2485b51151a7ae01aa`다. [MVP-BL-001](../product/mvp-requirements.md), [D-093~D-096](../decisions/decision-log.md), [DR-01~DR-16과 VS-01](../product/domain-rules.md)을 적용한다. 구현·Spike 통과·M1 완료는 각각 검증 증거로 판정한다.
+**상태: 설계 승인 완료(D-096).** 기준 커밋은 `e7eeb3b69cbab596b63f7e2485b51151a7ae01aa`다. [MVP-BL-001](../product/requirements.md), [D-093~D-096](../decisions/decision-log.md), [DR-01~DR-16](../product/policies.md)과 [VS-01](../product/requirements.md#최초-로컬-일기-vertical-slice-인수-조건)을 적용한다. 구현·Spike 통과·M1 완료는 각각 검증 증거로 판정한다.
+
+## 기술 스택
+
+| 영역 | 선정 기술 |
+| --- | --- |
+| 사용자 앱 | Tauri 2, Vue 3, TypeScript, Rust |
+| API 서버 | Litestar, Strawberry GraphQL, Granian(ASGI) |
+| 서버 DB | PostgreSQL 17, SQLAlchemy, Advanced Alchemy, asyncpg |
+| 관리자 웹 | Vue 3, TypeScript, CSR |
+| 의존성·개발 환경 | npm workspace와 루트 `package-lock.json`, uv와 백엔드 `pyproject.toml` 및 `uv.lock`. Node.js 24, npm 11, Python 3.13, Rust stable |
+
+현재 구조와 실행·검사 명령은 [저장소 README](../../README.md)와 실제 파일을 기준으로 확인한다. `apps/client`는 사용자 앱, `services/backend`는 API 서버, `services/admin`은 관리자 웹이다. 백엔드 진입점은 `haru_backend.app:app`이다. 기존 `services/backend/src/haru_backend` 패키지와 앱·서버 기본 구성을 사용하며, 패키지를 없애자는 과거 제안은 **폐기**됐다.
 
 ## 현행 구조
 
@@ -80,6 +92,8 @@ GraphQL 원본은 `services/backend/src/haru_backend/api/graphql/schema.py`다. 
 
 ## VS-01 로컬 일기 상세 설계
 
+다음 흐름은 D-096의 공통 경계다. 명령별 입출력과 장애 복구 후보는 [F05 공동 리뷰 초안](../features/f05-storage/spec.md#초기화저장-계약)에서 구분한다.
+
 ```mermaid
 sequenceDiagram
     participant V as Vue 화면
@@ -125,7 +139,7 @@ Vue가 입력과 화면 상태를 표현한다. 도메인 규칙은 UI·IPC에 �
 
 ## 선행 검증과 상세 결정
 
-[승인 실행 계획의 Spike 및 검증 기준](../delivery/mvp-development-plan.md)과 [Q-ID 결정 원장](../decisions/open-questions.md)을 사용한다. F01/Q-02·Q-04는 동일 커밋의 두 개발 환경에서 OS·CPU, Node/npm·Python/uv·Rust 등 도구 버전, 명령과 결과를 기록한다. macOS 및 Windows 실제 실행을 확보하고 최소 버전·검증 장비·설치·서명 조건을 결정한다. CI 컴파일과 장비에서의 실행·설치 결과를 별도 기록한다.
+[Spike 및 검증 기준](../delivery/mvp-development-plan.md#5-technical-spike-계획)과 [Q-ID 결정 원장](../decisions/open-questions.md)을 사용한다. F01/Q-02·Q-04는 동일 커밋의 두 개발 환경에서 OS·CPU, Node/npm·Python/uv·Rust 등 도구 버전, 명령과 결과를 기록한다. macOS 및 Windows 실제 실행을 확보하고 최소 버전·검증 장비·설치·서명 조건을 결정한다. CI 컴파일과 장비에서의 실행·설치 결과를 별도 기록한다.
 
 | Spike | 가설·시험 환경과 통과 증거 | 실패 시 재검토 |
 | --- | --- | --- |

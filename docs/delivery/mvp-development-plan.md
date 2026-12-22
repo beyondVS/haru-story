@@ -4,7 +4,7 @@
 
 ## 1. 목표와 현재 준비 상태
 
-기록하고 다시 읽는 개인 기기 중심 제품을 먼저 완성하고, 선택 자료의 AI 생성과 결과 보관, 복구 및 운영 검증까지 최초 MVP로 전달한다. [요구사항 SSOT](../product/mvp-requirements.md) 96개(기능 81, 비기능 15), P0 87, P1 3, 후속 6 및 [독립 검토](../product/mvp-requirements-review.md)의 승인 기록을 유지한다. P1은 P0 인수 후 별도 범위 결정, 후속은 구현 제외 및 제한 검증이다. Feature, 공수, 의존성 및 추적성의 단일 원장은 [Feature Backlog](feature-backlog.md)다.
+기록하고 다시 읽는 개인 기기 중심 제품을 먼저 완성하고, 선택 자료의 AI 생성과 결과 보관, 복구 및 운영 검증까지 최초 MVP로 전달한다. [요구사항 SSOT](../product/requirements.md) 96개(기능 81, 비기능 15), P0 87, P1 3, 후속 6 및 [독립 검토](../archive/reviews/2026-12-01-mvp-review.md)의 승인 기록을 유지한다. P1은 P0 인수 후 별도 범위 결정, 후속은 구현 제외 및 제한 검증이다. Feature, 공수, 의존성 및 추적성의 단일 원장은 [Feature Backlog](feature-backlog.md)다.
 
 | 영역 | 관찰한 정적 증거 | 판단 |
 |---|---|---|

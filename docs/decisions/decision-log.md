@@ -1,6 +1,6 @@
 # 결정 기록
 
-기준일: 2026-12-01. 기존 D-001~045 결정 원장은 저장소 외부의 이력 자료로 보존한다. 이 문서는 개발 저장소에서 이후 명시적으로 확정된 결정을 기록한다. 기존 결정의 요약은 [제품 개요](../product/brief.md)를 참조한다.
+2026-12-01부터 기록한다. 기존 D-001~045 결정 원장은 저장소 외부의 이력 자료로 보존한다. 이 문서는 개발 저장소에서 이후 명시적으로 확정된 결정을 기록한다. 기존 결정 요약은 아래 개편 전 제품 논의를 참조한다.
 
 | ID | 날짜 | 결정 | 상태 | 근거·영향 |
 |---|---|---|---|---|
@@ -51,9 +51,22 @@
 | D-090 | 2026-12-01 | 묶음 E A안 — 활성 보관함의 완료 기록·초안·태그·관리 사진·이야기 전체 버전·스타일 및 참조를 백업하고 인증 세션·서버 작업·OS 키는 제외한다. 복원 시 기존 잠긴 보관함을 공개하지 않는다. | 확정 | Q-09, SET-04·BKP-02/03. 복구 키 별도 보관 및 기존 자료 보존 정책 유지. 형식·키 수명·복원 세부는 SDD. |
 | D-091 | 2026-12-01 | 묶음 E A안 — 삭제한 일기의 재생성용 숨은 사본을 보존하거나 서버에서 복구하지 않으며 새 재료가 필요하면 현존 기록을 재선택하고 확인한다. | 확정 | Q-08/13, REC-09·STO-06. 기존 이야기는 읽기·직접 편집·내보내기 가능, 기존 외부 파일·백업은 별도 산출물. |
 | D-092 | 2026-12-01 | 묶음 E A안 — 실제 결제 없음과 요청 전 전체 비용/계정별 사용 두 한도 검사 및 사용량 안내를 유지한다. 구체 비용·예산·실패/취소/기술 재시도/재생성 차감 규칙은 모델 비용 검증 후 기능 SDD에서 사용자 정책 승인을 받는다. | 확정 | Q-10, GEN-13·ADM-04·NFR-08. 임의 수치 확정 없음, 공유 자체 차감 없음 유지. |
-| D-093 | 2026-12-01 | 최종 MVP Baseline A안 승인: 현재 96개 확정 요구사항을 MVP-BL-001로 승인한다. | 확정 | 사용자 명시 승인. P0 87개 필수, P1 3개 선택, 후속 6개 제외. [요구사항 SSOT](../product/mvp-requirements.md)의 포함·제외 범위, 유형 B/C 결정 및 변경 관리 원칙 적용. 상세 설계·실제 구현·검증 완료는 별도. |
+| D-093 | 2026-12-01 | 최종 MVP Baseline A안 승인: 현재 96개 확정 요구사항을 MVP-BL-001로 승인한다. | 확정 | 사용자 명시 승인. P0 87개 필수, P1 3개 선택, 후속 6개 제외. [요구사항 SSOT](../product/requirements.md)의 포함·제외 범위, 유형 B/C 결정 및 변경 관리 원칙 적용. 상세 설계·실제 구현·검증 완료는 별도. |
 | D-094 | 2026-12-02 | MVP 개발 실행 계획 승인 및 M0 완료 | 확정 | 사용자 명시 승인. 로컬 일기 Vertical Slice 우선, 대표 화면 Design Lab, 혼합형 가변 분담, 필수 범위 기준 886인시를 계획 기준으로 채택. 작업일·목표일은 미정이며 양 OS 검증 조건은 M1에서 결정. [개발 실행 계획](../delivery/mvp-development-plan.md) |
-| D-095 | 2026-12-07 | M1/F02 공통 요구사항 상세화 승인 | 확정 | 사용자 명시 승인. C01~C10 공통 규칙 DR-01~DR-16과 최초 로컬 일기 인수 명세 VS-01을 승인했다. 미결정 사항은 기존 Q-ID의 결정 시점에 다룬다. [공통 도메인 규칙](../product/domain-rules.md) |
+| D-095 | 2026-12-07 | M1/F02 공통 요구사항 상세화 승인 | 확정 | 사용자 명시 승인. C01~C10 공통 규칙 DR-01~DR-16과 최초 로컬 일기 인수 명세 VS-01을 승인했다. 미결정 사항은 기존 Q-ID의 결정 시점에 다룬다. [공통 도메인 규칙](../product/policies.md) |
 | D-096 | 2026-12-09 | M1/F02 공통 아키텍처 설계 승인 | 확정 | 사용자 명시 승인. 전체 시스템 경계와 VS-01 상세 설계를 개발 기준으로 채택한다. 후속 기술 결정, Spike와 F05~F07 착수 검증은 [공통 아키텍처](../architecture/overview.md)의 조건을 따른다. |
 
 새로운 정책 결정은 사용자 승인 근거와 영향받는 요구사항을 기록한다. 제안과 구현·검증 완료를 확정 결정으로 기록하지 않는다.
+
+## 승인 당시 원본
+
+- D-093 [최초 MVP 요구사항](https://github.com/beyondVS/haru-story/blob/6312b1f8de6ec0608eddc7c323e835e4d862aabb/docs/product/mvp-requirements.md)
+- D-094 [개발 실행 계획](https://github.com/beyondVS/haru-story/blob/09e2eff044aba37cddab51875ee0e7b4ddb15814/docs/delivery/mvp-development-plan.md)
+- D-095 [공통 규칙과 VS-01](https://github.com/beyondVS/haru-story/blob/4de3664dc187c6cea45f83a1ba3aaa9c7a395dff/docs/product/domain-rules.md)
+- D-096 [공통 아키텍처](https://github.com/beyondVS/haru-story/blob/6015812a439f13de8c91cd9c23a63da5d1116697/docs/architecture/overview.md)
+
+개편 전 [제품 논의와 초기 결정 요약](https://github.com/beyondVS/haru-story/blob/2ccfefd1ae71ad531cce043a78e25d3feee8ae22/docs/product/brief.md) · [기존 질문과 선택지](https://github.com/beyondVS/haru-story/blob/2ccfefd1ae71ad531cce043a78e25d3feee8ae22/docs/decisions/open-questions.md)
+
+## 개발 문서 운영 변경
+
+사용자가 승인한 문서 개편에 따라 D-094의 명세 경로를 [기능별 명세](../features/f05-storage/spec.md)로 통합했다. [로드맵](../delivery/mvp-development-plan.md), [백로그](../delivery/feature-backlog.md), [개발 절차](../delivery/mvp-development-plan.md), [문서 관리](../delivery/mvp-development-plan.md)를 각각 관리한다. 제품 범위와 개별 명세 승인 상태는 기존 결정을 따른다.

@@ -1,6 +1,6 @@
 # M1/F04 Design Lab · 로컬 일기 UI
 
-[HTML 템플릿](index.html)은 빠른 기록 → 넓게 쓰기 → 저장 → 다시 읽기를 한 페이지에서 재현한다. D-093·D-095·D-096을 작업 기준으로 삼았다. [요구사항](../../product/mvp-requirements.md) · [도메인 규칙](../../product/domain-rules.md) · [VS-01 설계](../../architecture/overview.md) · [결정 기록](../../decisions/decision-log.md)
+[HTML 템플릿](index.html)은 빠른 기록 → 넓게 쓰기 → 저장 → 다시 읽기를 한 페이지에서 재현한다. D-093·D-095·D-096을 작업 기준으로 삼았다. [요구사항](../../product/requirements.md) · [도메인 규칙](../../product/policies.md) · [VS-01 설계](../../architecture/overview.md) · [결정 기록](../../decisions/decision-log.md)
 
 [공통 화면 템플릿 설계](templates/README.md)에서 탐색·작성·단계형·접근 제한의 배치와 재사용 계약을 확인할 수 있다.
 
