@@ -1,6 +1,8 @@
 # M2/F05 공동 리뷰와 검증
 
-[상세 설계와 F06·F07 계약](spec.md) · [VS-01의 시험 경로](../../docs/architecture/overview.md#vs-01-로컬-일기-상세-설계)
+[상세 설계와 F06·F07 계약](spec.md) · [VS-01의 시험 경로](../../architecture/overview.md#vs-01-로컬-일기-상세-설계)
+
+[백로그의 잔여 조건](../../delivery/feature-backlog.md#진행-및-변경-관리)을 먼저 확인한다. 아래 근거는 초안 작성 시점의 관찰이다.
 
 ## 공동 리뷰
 
@@ -24,7 +26,7 @@
 
 ## F05 인수 시나리오
 
-합성 일기 A와 B, [Spike의 합성 PNG](../../tooling/spikes/storage-key/fixtures/sample.png)와 내용이 다른 합성 파일을 사용한다. 테스트별로 분리된 임시 디렉터리와 키 계정을 쓴다. 자동 검사에서 키 오류나 I/O 실패를 제어할 수 있지만 실제 암호화 DB·참조 트랜잭션·암호화 파일 I/O를 사용한다. 실제 장비에서는 OS 키와 Tauri 앱 경로로 반복한다.
+합성 일기 A와 B, [Spike의 합성 PNG](../../../tooling/spikes/storage-key/fixtures/sample.png)와 내용이 다른 합성 파일을 사용한다. 테스트별로 분리된 임시 디렉터리와 키 계정을 쓴다. 자동 검사에서 키 오류나 I/O 실패를 제어할 수 있지만 실제 암호화 DB·참조 트랜잭션·암호화 파일 I/O를 사용한다. 실제 장비에서는 OS 키와 Tauri 앱 경로로 반복한다.
 
 | ID | Given | When | Then |
 | --- | --- | --- | --- |
@@ -50,8 +52,20 @@
 
 | 항목 | 환경·근거 | 결과 |
 | --- | --- | --- |
-| macOS F03 | [macOS arm64, 26.6.2, `6e4747a`](../../tooling/spikes/storage-key/verification/2026-12-13-macos-6e4747a.md) | S01·S02·S03 및 S05 자체·Windows→macOS 복원 근거 확보. S03은 당시 샌드박스 실행에서 거부되고 동일 실행 파일의 샌드박스 밖 실행에서 통과했다. |
-| Windows F03 | [Windows 11 25H2 x64, `5dbe488`](../../tooling/spikes/storage-key/verification/2026-12-13-windows-5dbe488.md) | S01·S02·S03 및 S05 자체·macOS→Windows 복원 근거 확보. |
-| 이번 macOS 실행 | arm64, Cargo 1.100.1. 임시 빌드 폴더에서 F03에 `cargo build --locked --offline`을 시도하고 네트워크 모드로 한 번 재시도했다. | 오프라인은 `aes-gcm` 캐시 부재, 재시도는 `index.crates.io` DNS 오류로 모두 종료 코드 101. Spike를 이번 세션에서 재실행하지 못했다. 제품 런타임은 착수 조건 대기로 미실행이다. |
-| 이번 Windows 실행 | 현재 세션은 macOS다. | Windows 제품 실행 환경과 결과를 확보하지 못했다. |
-| F01 양 OS 대조·S07·공동 리뷰 | [확인한 기준과 선행 근거](spec.md#범위와-착수-근거). 저장소 이슈 검색에서 S07·F05·F06·F07 공유 대상을 찾지 못했다. | Windows 동일 SHA의 F01, S07 통과 또는 대안 승인, 팀 합의 SHA, 초안 공유 위치와 두 담당자의 리뷰 증거를 기다린다. |
+| macOS F03 | [macOS arm64, 26.6.2, `6e4747a`](../../../tooling/spikes/storage-key/verification/2026-12-13-macos-6e4747a.md) | S01·S02·S03 및 S05 자체·Windows→macOS 복원 근거 확보. S03은 당시 샌드박스 실행에서 거부되고 동일 실행 파일의 샌드박스 밖 실행에서 통과했다. |
+| Windows F03 | [Windows 11 25H2 x64, `5dbe488`](../../../tooling/spikes/storage-key/verification/2026-12-13-windows-5dbe488.md) | S01·S02·S03 및 S05 자체·macOS→Windows 복원 근거 확보. |
+| 초안 작성 시 macOS 실행 | arm64, Cargo 1.100.1. 임시 빌드 폴더에서 F03에 `cargo build --locked --offline`을 시도하고 네트워크 모드로 한 번 재시도했다. | 오프라인은 `aes-gcm` 캐시 부재, 재시도는 `index.crates.io` DNS 오류로 모두 종료 코드 101. Spike를 이번 세션에서 재실행하지 못했다. 제품 런타임은 착수 조건 대기로 미실행이다. |
+| 초안 작성 시 Windows 실행 | 초안 작성 환경은 macOS였다. | Windows 제품 실행 환경과 결과를 확보하지 못했다. |
+| F01 양 OS 대조·S07·공동 리뷰 | [선행 근거](#선행-근거). 저장소 이슈 검색에서 S07·F05·F06·F07 공유 대상을 찾지 못했다. | Windows 동일 SHA의 F01, S07 통과 또는 대안 승인, 팀 합의 SHA, 초안 공유 위치와 두 담당자의 리뷰 증거를 기다린다. |
+
+## 선행 근거
+
+**초안 작성 당시 관찰** · 당시 통합 기준은 `main`과 로컬 `origin/main`이 가리키는 `f2786e3b1fb3eef54ec9d3ae566ba441dcad824b`다. 팀 합의 SHA는 확인 대기다. 시작 시 작업 트리는 깨끗했다. F03 PR #4는 `8ade0f3`(소스 `0372725`), F04 PR #5는 `f2786e3`(소스 `42816ce`)에 병합됐다. 확인 당시 F03 원격 추적 브랜치의 후속 두 커밋(`a48f452`, `a1cf59a`)은 기준 커밋 밖에 있었다.
+
+| 선행 | 확인된 증거 | 남은 조건 |
+| --- | --- | --- |
+| F01 | [macOS 재현](../../delivery/f01-environment-reproduction.md)에서 `6015812`의 품질 검사·Tauri 실행을 확인했다. Windows 빌드·실행은 별도 환경 보고가 있다. | 같은 커밋의 Windows OS·도구·명령과 결과를 대조한다(Q-02·Q-04). |
+| F02 | [D-095·D-096](../../decisions/decision-log.md), [DR-01~07](../../product/domain-rules.md), [공통 아키텍처](../../architecture/overview.md#선행-검증과-상세-결정). | 승인된 공통 규칙을 적용한다. |
+| S01·S02·S03·S05 | [Spike 절차](../../../tooling/spikes/storage-key/README.md), [macOS 기록](../../../tooling/spikes/storage-key/verification/2026-12-13-macos-6e4747a.md), [Windows 기록](../../../tooling/spikes/storage-key/verification/2026-12-13-windows-5dbe488.md). 양 OS SQLCipher·관리 파일·OS 키와 양방향 복원 기록이 있다. | CLI 결과를 제품 Tauri 패키지·키 접근·파일 영속성 검증에 연결한다. 양방향 전송 해시 대조는 해당 기록에서 미완료다. |
+| S07 | 기준 커밋과 확인한 F03 후속 기록에서 양 OS 통과 증거 또는 승인 대안을 찾지 못했다. S06은 관리 사본 디코딩과 Tauri 표시 증거다. | [S07 시험](scenarios.md#s07-착수-증거)으로 양 OS 실제 파일 선택·취소, 앱 관리 경로·입출력·권한 실패를 확인하거나 승인 대안을 연결한다. [아키텍처의 F05 착수 규칙](../../architecture/overview.md#선행-검증과-상세-결정)이 제품 초기화·저장·파일 명령 연결에 적용된다. |
+| F04·S13 | [F04 대표 화면과 시험](../../design/design-lab/README.md#f01과-s13)을 기준으로 F06·F07 상태를 리뷰할 수 있다. | 양 OS 실 WebView 한글 입력·키보드 등 S13 증거는 F07의 별도 착수 조건이다. |
