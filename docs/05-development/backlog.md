@@ -4,14 +4,14 @@
 
 ## 현재 목표
 
-첫 통합 목표는 [VS-01](../product/requirements.md#최초-로컬-일기-vertical-slice-인수-조건)이다. 오프라인에서 한글 일기를 저장하고 재실행 후 같은 ID의 일기를 읽는다. [로드맵과 인시 가정](roadmap.md) · [상태 전이와 완료 기준](workflow.md) · [질문 원장](../decisions/open-questions.md)
+첫 통합 목표는 [VS-01](../01-product/requirements.md#최초-로컬-일기-vertical-slice-인수-조건)이다. 오프라인에서 한글 일기를 저장하고 재실행 후 같은 ID의 일기를 읽는다. [로드맵과 인시 가정](roadmap.md) · [상태 전이와 완료 기준](workflow.md) · [질문 원장](../06-decisions/open-questions.md)
 
 ## 착수 조건
 
 - **F01** macOS에서 품질 검사·DB 통합·앱 기동·API 연결을 확인했다. 별도 빌드 출력과 Windows 동일 커밋의 장비·도구·실행 결과를 대조한다.
-- **F02** [공통 정책](../product/policies.md)과 [시스템 설계](../architecture/overview.md)는 D-095·D-096으로 승인됐다. VS-01의 실제 인수 결과는 별도로 확인한다.
-- **F03·F04** 저장 실험과 합성 UI 시험의 범위를 구분한다. [기술별 착수 조건](../architecture/overview.md#선행-검증과-상세-결정)을 따르고 F07 전에 양 OS 실제 WebView에서 S13을 확인한다.
-- **F05** [초기화·저장 계약](../features/f05-storage/spec.md#초기화저장-계약)은 공동 리뷰 초안이다. 팀 기준 SHA와 F01 양 OS 대조가 필요하다. S01·S02·S03·S05의 [기존 증거](../features/f05-storage/scenarios.md#선행-근거)를 대조하고 S07 통과 또는 승인 대안을 확보한다. [F06·F07 리뷰 증거](../features/f05-storage/scenarios.md#공동-리뷰)도 필요하다.
+- **F02** [공통 정책](../01-product/policies.md)과 [시스템 설계](../02-architecture/overview.md)는 D-095·D-096으로 승인됐다. VS-01의 실제 인수 결과는 별도로 확인한다.
+- **F03·F04** 저장 실험과 합성 UI 시험의 범위를 구분한다. [기술별 착수 조건](../02-architecture/overview.md#선행-검증과-상세-결정)을 따르고 F07 전에 양 OS 실제 WebView에서 S13을 확인한다.
+- **F05** [초기화·저장 계약](../03-features/f05-storage/spec.md#초기화저장-계약)은 공동 리뷰 초안이다. 팀 기준 SHA와 F01 양 OS 대조가 필요하다. S01·S02·S03·S05의 [기존 증거](../03-features/f05-storage/scenarios.md#선행-근거)를 대조하고 S07 통과 또는 승인 대안을 확보한다. [F06·F07 리뷰 증거](../03-features/f05-storage/scenarios.md#공동-리뷰)도 필요하다.
 
 ## Feature 계약
 
@@ -20,10 +20,10 @@
 | ID | 진행·근거 | 기능·목적 | 기능 요구사항 ID | 우선 | M | 선행 Feature | 완료 기준(원본 인수 기준 추가 적용) | 인시 | 담당 영역 |
 |---|---|---|---|---|---|---|---|---:|---|
 | F01 | [macOS 확인](verification/2026-12-09-f01-macos.md) · 양 OS 대조 대기 | 개발 환경·검사 재현 | — | 기반 | M1 | — | 양 개발자 실행, 양 OS 빌드·기존 검사 결과 기록 | 18 | 공통 |
-| F02 | [공통 설계 승인](../decisions/decision-log.md#승인-당시-원본) | 공통 도메인·아키텍처 계약 | — | 기반 | M1 | — | 상세화/설계 범위의 착수 필수 계약 승인, 나머지 게이트 명시 | 32 | 공통 |
-| F03 | [일부 시험 기록](../features/f05-storage/scenarios.md#현재-검증-기록) | 우선 기술 검증 | — | 기반 | M1 | F02 | 저장·플랫폼 등 착수 차단 Spike 통과 또는 승인 대안 확보; 나머지 순차 검증 계획 | 30 | 공통 |
-| F04 | [합성 시험](../design/design-lab/README.md#f01과-s13) · S13 대기 | Design Lab·UI 기반 | SET-05 | P0 | M1 | F01,F02 | 대표 화면, 공통 컴포넌트·테마 교체와 IME 시험 통과 | 32 | UI |
-| F05 | [상세화 중](../features/f05-storage/spec.md) | 암호화 저장·키·파일 참조 기반 | — | 기반 | M2 | F01,F02,F03 | DB·관리 파일 암호화, 재실행, 실패 보존 및 키 연동 검증 | 38 | 로컬/Rust |
+| F02 | [공통 설계 승인](../06-decisions/decision-log.md#승인-당시-원본) | 공통 도메인·아키텍처 계약 | — | 기반 | M1 | — | 상세화/설계 범위의 착수 필수 계약 승인, 나머지 게이트 명시 | 32 | 공통 |
+| F03 | [일부 시험 기록](../03-features/f05-storage/scenarios.md#현재-검증-기록) | 우선 기술 검증 | — | 기반 | M1 | F02 | 저장·플랫폼 등 착수 차단 Spike 통과 또는 승인 대안 확보; 나머지 순차 검증 계획 | 30 | 공통 |
+| F04 | [합성 시험](../04-design/design-lab/README.md#f01과-s13) · S13 대기 | Design Lab·UI 기반 | SET-05 | P0 | M1 | F01,F02 | 대표 화면, 공통 컴포넌트·테마 교체와 IME 시험 통과 | 32 | UI |
+| F05 | [상세화 중](../03-features/f05-storage/spec.md) | 암호화 저장·키·파일 참조 기반 | — | 기반 | M2 | F01,F02,F03 | DB·관리 파일 암호화, 재실행, 실패 보존 및 키 연동 검증 | 38 | 로컬/Rust |
 | F06 | 계획됨 | 앱 초기화·공통 셸·설정 | APP-01~03,ACC-01,SET-01 | P0 | M2 | F04,F05 | 서버 없이 시작·기록 진입, 초기화 오류 비파괴 안내, 탐색·설정 및 정책 안내 | 20 | UI/로컬 |
 | F07 | 계획됨 | 기록 Vertical Slice·CRUD | REC-01~09 | P0 | M2 | F06 | 동일 초안, 날짜·완료·재읽기·수정·개별 삭제·저장 실패 검증; 사진 포함 조건은 F08에서 마감 | 44 | 로컬/UI |
 | F08 | 계획됨 | 사진 관리 | MED-01~02 | P0 | M3 | F07 | 4형식 관리 사본·사진만 기록·원본 이동 후 열람·오류 정합성 | 32 | 로컬/UI |

@@ -1,6 +1,6 @@
 # 공통 제품 정책
 
-[MVP-BL-001](requirements.md)을 구체화한 DR-01~DR-16은 [D-095](../decisions/decision-log.md)에서 승인했다. 검증 열은 인수할 때 확인할 조건이다. [VS-01 통합 인수](requirements.md#최초-로컬-일기-vertical-slice-인수-조건) · [화면 적용](../design/README.md) · [남은 쟁점](../decisions/open-questions.md)
+[MVP-BL-001](requirements.md)을 구체화한 DR-01~DR-16은 [D-095](../06-decisions/decision-log.md)에서 승인했다. 검증 열은 인수할 때 확인할 조건이다. [VS-01 통합 인수](requirements.md#최초-로컬-일기-vertical-slice-인수-조건) · [화면 적용](../04-design/README.md) · [남은 쟁점](../06-decisions/open-questions.md)
 
 C01 기록·초안 / C02 사진·태그 / C03 이야기·버전 / C04 보관함·복구 / C05 계정·권한 / C06 AI 스타일·선택 / C07 생성 작업 / C08 개인정보·분석 / C09 탐색·상태·오류 / C10 운영·비용·검증
 

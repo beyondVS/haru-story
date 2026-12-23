@@ -1,6 +1,6 @@
 # 시스템 아키텍처
 
-**상태: 설계 승인 완료(D-096).** 기준 커밋은 `e7eeb3b69cbab596b63f7e2485b51151a7ae01aa`다. [MVP-BL-001](../product/requirements.md), [D-093~D-096](../decisions/decision-log.md), [DR-01~DR-16](../product/policies.md)과 [VS-01](../product/requirements.md#최초-로컬-일기-vertical-slice-인수-조건)을 적용한다. 구현·Spike 통과·M1 완료는 각각 검증 증거로 판정한다.
+**상태: 설계 승인 완료(D-096).** 기준 커밋은 `e7eeb3b69cbab596b63f7e2485b51151a7ae01aa`다. [MVP-BL-001](../01-product/requirements.md), [D-093~D-096](../06-decisions/decision-log.md), [DR-01~DR-16](../01-product/policies.md)과 [VS-01](../01-product/requirements.md#최초-로컬-일기-vertical-slice-인수-조건)을 적용한다. 구현·Spike 통과·M1 완료는 각각 검증 증거로 판정한다.
 
 ## 기술 스택
 
@@ -92,7 +92,7 @@ GraphQL 원본은 `services/backend/src/haru_backend/api/graphql/schema.py`다. 
 
 ## VS-01 로컬 일기 상세 설계
 
-다음 흐름은 D-096의 공통 경계다. 명령별 입출력과 장애 복구 후보는 [F05 공동 리뷰 초안](../features/f05-storage/spec.md#초기화저장-계약)에서 구분한다.
+다음 흐름은 D-096의 공통 경계다. 명령별 입출력과 장애 복구 후보는 [F05 공동 리뷰 초안](../03-features/f05-storage/spec.md#초기화저장-계약)에서 구분한다.
 
 ```mermaid
 sequenceDiagram
@@ -139,7 +139,7 @@ Vue가 입력과 화면 상태를 표현한다. 도메인 규칙은 UI·IPC에 �
 
 ## 선행 검증과 상세 결정
 
-[Spike 및 검증 기준](../development/backlog.md#기술-검증)과 [Q-ID 결정 원장](../decisions/open-questions.md)을 사용한다. F01/Q-02·Q-04는 동일 커밋의 두 개발 환경에서 OS·CPU, Node/npm·Python/uv·Rust 등 도구 버전, 명령과 결과를 기록한다. macOS 및 Windows 실제 실행을 확보하고 최소 버전·검증 장비·설치·서명 조건을 결정한다. CI 컴파일과 장비에서의 실행·설치 결과를 별도 기록한다.
+[Spike 및 검증 기준](../05-development/backlog.md#기술-검증)과 [Q-ID 결정 원장](../06-decisions/open-questions.md)을 사용한다. F01/Q-02·Q-04는 동일 커밋의 두 개발 환경에서 OS·CPU, Node/npm·Python/uv·Rust 등 도구 버전, 명령과 결과를 기록한다. macOS 및 Windows 실제 실행을 확보하고 최소 버전·검증 장비·설치·서명 조건을 결정한다. CI 컴파일과 장비에서의 실행·설치 결과를 별도 기록한다.
 
 | Spike | 가설·시험 환경과 통과 증거 | 실패 시 재검토 |
 | --- | --- | --- |
@@ -170,4 +170,4 @@ S01~S03·S05~S06·S13은 M1 우선 Spike다. S07은 F05·F08 선행이다. 한�
 | F18~F20/M5 | 기기 결과 확정 및 저장 확인에 따른 서버 삭제·만료, 버전·Markdown과 이미지, 내보내기 및 파일 왕복을 Q-08·Q-13i/S14로 상세화한다. |
 | F22·F25/M6 | F22는 백업 형식·보관함과 복구 UX, 양방향 복원 시 기존 자료·잠금 보존을 Q-09/S05로 검증한다. F25는 양 OS P0 인수·제외 제한·성능·비용을 Q-15와 대조한다. |
 
-설계 검토에서 기존 승인 정책과의 충돌은 확인되지 않았다. DB 참조를 확정하기 전 파일을 준비하는 방식, 기기 저장 확인과 작업 결과의 연결 방식은 기술 제안이다. Q-02의 실제 장비와 VM·CI 보조 범위는 실행 증거의 범위에 영향을 준다. Q-13b의 주기 저장과 이탈 시 저장은 실패 후 복구 가능한 입력 범위에 영향을 준다. Q-09의 잠금 해제 수단은 사용자가 보게 되는 복구 경로를, Q-10의 공통·출력별 한도는 사용량과 비용을 바꾼다. 각 선택지는 해당 Q-ID에서 영향과 검증 결과를 비교해 제품 정책 승인 시점에 확정한다. [Feature 진행 상태](../development/backlog.md)에 설계 검토와 남은 증거를 기록한다.
+설계 검토에서 기존 승인 정책과의 충돌은 확인되지 않았다. DB 참조를 확정하기 전 파일을 준비하는 방식, 기기 저장 확인과 작업 결과의 연결 방식은 기술 제안이다. Q-02의 실제 장비와 VM·CI 보조 범위는 실행 증거의 범위에 영향을 준다. Q-13b의 주기 저장과 이탈 시 저장은 실패 후 복구 가능한 입력 범위에 영향을 준다. Q-09의 잠금 해제 수단은 사용자가 보게 되는 복구 경로를, Q-10의 공통·출력별 한도는 사용량과 비용을 바꾼다. 각 선택지는 해당 Q-ID에서 영향과 검증 결과를 비교해 제품 정책 승인 시점에 확정한다. [Feature 진행 상태](../05-development/backlog.md)에 설계 검토와 남은 증거를 기록한다.

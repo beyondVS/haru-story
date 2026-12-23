@@ -26,4 +26,4 @@
 - **이야기**는 선택한 자료로 만든 결과다. 다시 만들면 기존 결과와 새 버전을 구분한다. ‘이야기로 만들기’는 잠정 기능명이다.
 - **보관함**은 기록, 사진, 이야기와 관련 데이터를 함께 관리하는 기기 내 저장 단위다.
 
-위 설명은 목표 동작이다. [지원 범위](requirements.md) · [공통 정책](policies.md) · [구현 진행 상황](../development/backlog.md) · [화면 보기](../design/README.md)
+위 설명은 목표 동작이다. [지원 범위](requirements.md) · [공통 정책](policies.md) · [구현 진행 상황](../05-development/backlog.md) · [화면 보기](../04-design/README.md)

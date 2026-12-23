@@ -1,6 +1,6 @@
 # M1/F04 Design Lab · 로컬 일기 UI
 
-[HTML 템플릿](index.html)은 빠른 기록 → 넓게 쓰기 → 저장 → 다시 읽기를 한 페이지에서 재현한다. D-093·D-095·D-096을 작업 기준으로 삼았다. [요구사항](../../product/requirements.md) · [도메인 규칙](../../product/policies.md) · [VS-01 설계](../../architecture/overview.md) · [결정 기록](../../decisions/decision-log.md)
+[HTML 템플릿](index.html)은 빠른 기록 → 넓게 쓰기 → 저장 → 다시 읽기를 한 페이지에서 재현한다. D-093·D-095·D-096을 작업 기준으로 삼았다. [요구사항](../../01-product/requirements.md) · [도메인 규칙](../../01-product/policies.md) · [VS-01 설계](../../02-architecture/overview.md) · [결정 기록](../../06-decisions/decision-log.md)
 
 [공통 화면 템플릿 설계](templates/README.md)에서 탐색·작성·단계형·접근 제한의 배치와 재사용 계약을 확인할 수 있다.
 
@@ -11,7 +11,7 @@
 저장소 루트에서 아래 명령을 실행하고 [기본 테마](http://127.0.0.1:8765/) 또는 [세이지 시험 테마](http://127.0.0.1:8765/?theme=sage)를 연다.
 
 ```sh
-python3 -m http.server 8765 --bind 127.0.0.1 --directory docs/design/design-lab
+python3 -m http.server 8765 --bind 127.0.0.1 --directory docs/04-design/design-lab
 ```
 
 하단 **Design Lab 시험 설정**에서 초기화와 저장 실패를 각각 전환한다. **보관함 다시 열기**는 합성 저장본을 유지한 채 초기화와 목록 조회를 다시 실행한다. 페이지 새로고침은 메모리의 시험 자료를 초기화한다.
@@ -25,7 +25,7 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory docs/design/design-lab
 | [첫 실행](../mockups/desktop/01-welcome.png) | 준비·빈 목록·초기화 실패와 재시도를 표현한다. 정책 안내와 실제 장애별 복구 문구는 F06의 Q-01·Q-06·Q-08·Q-09에서 상세화한다. |
 | SET-05·Q-16 | 제품 기본 테마와 개발자 교체 구조를 적용했다. 사용자 선택·저장은 SET-06 후속 범위다. |
 
-[전체 시안과 화면별 보완 조건](../README.md#화면별-적용-기준) · [남은 결정](../../decisions/open-questions.md)
+[전체 시안과 화면별 보완 조건](../README.md#화면별-적용-기준) · [남은 결정](../../06-decisions/open-questions.md)
 
 ## 스타일 가이드
 
