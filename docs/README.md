@@ -4,7 +4,7 @@
 
 | 하려는 일 | 시작할 문서 |
 | --- | --- |
-| 다음 작업과 선행 검증 확인 | [개발 백로그](05-development/backlog.md)에서 Feature와 명세 선택 |
+| 구현할 사용자 동작과 선행 검증 확인 | [개발 백로그](05-development/backlog.md)에서 관련 Feature를 찾고 [Vertical Slice 개발 절차](05-development/workflow.md#vertical-slice로-개발하기) 확인 |
 | F05 저장 계약 검토 | [초기화·저장 계약](03-features/f05-storage/spec.md#초기화저장-계약) · [공동 리뷰와 인수 시나리오](03-features/f05-storage/scenarios.md) |
 | 제품 범위와 인수 조건 확인 | [제품 요구사항](01-product/requirements.md) · [최초 로컬 일기 VS-01](01-product/requirements.md#최초-로컬-일기-vertical-slice-인수-조건) |
 | 공통 업무 규칙 변경 | [제품 정책 DR-01~16](01-product/policies.md) |
