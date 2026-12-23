@@ -1,11 +1,11 @@
 # MVP 요구사항 최종 검토 기록 — 승인 완료
 
-검토일: 2026-12-01 (KST). 기준 커밋: `88663f2` (`main...origin/main`, 검토 시작 시 작업 트리 변경 없음, 원격 재조회 없음). [요구사항 SSOT](mvp-requirements.md), [제품 개요](brief.md), [결정 원장](../decisions/decision-log.md), [질문 원장](../decisions/open-questions.md), [v2 시안](../design/desktop-v2/README.md), [시안 검토 규칙](../design/desktop-v2/review-v2.md), 루트 README/AGENTS 및 과거 D-001~045 원장을 대조했다. 현재 기록은 검토 시점의 발견·추천 및 해결·승인 이력이며 새로운 정책 원장이 아니다. 최종 승인된 Baseline은 SSOT의 MVP-BL-001이다. 기능 구현·실행 검증 완료를 의미하지 않는다.
+검토일: 2026-12-01 (KST). 기준 커밋: `88663f2` (`main...origin/main`, 검토 시작 시 작업 트리 변경 없음, 원격 재조회 없음). [요구사항 SSOT](../../02-definition/requirements/requirements.md), [제품 개요](../../01-product/overview.md), [결정 원장](../../03-development/decisions.md#결정-기록), [질문 원장](../../03-development/decisions.md#질문과-미결-사항), [v2 시안](../../02-definition/design/ui/desktop-v2/README.md), [시안 검토 규칙](../design/review-v2.md), 루트 README/AGENTS 및 과거 D-001~045 원장을 대조했다. 현재 기록은 검토 시점의 발견·추천 및 해결·승인 이력이며 새로운 정책 원장이 아니다. 최종 승인된 Baseline은 SSOT의 MVP-BL-001이다. 기능 구현·실행 검증 완료를 의미하지 않는다.
 
 ## 1. 기준 재집계와 발견 사항
 
 | 구분 | P0 | P1 | 조건부 | 후속 | 합계 | 확정 | 제안 |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
+|---|---:|---:|---:|---:|---:|---:|---:|
 | 기능 | 64 | 11 | 0 | 6 | 81 | 56 | 25 |
 | 비기능 | 14 | 1 | 0 | 0 | 15 | 4 | 11 |
 | 합계 | 78 | 12 | 0 | 6 | 96 | 60 | 36 |

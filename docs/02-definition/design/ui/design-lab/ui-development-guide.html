@@ -19,8 +19,8 @@ pre { overflow: auto; padding: 1rem; background: #faebe4; }
 <h1>하루의 이야기 UI 스타일 변경·화면 개발 가이드</h1>
 <p>F04 화면 템플릿으로 배치와 스타일을 검토한 뒤, 승인된 구조를 데스크톱 Vue 앱에 적용할 때 사용한다. 이 문서의 파일 경로는 저장소 루트 기준이다.</p>
 <h2>실행해서 확인하기</h2>
-<p>저장소 루트에서 실행한다.</p>
-<pre><code>python3 -m http.server 8765 --bind 127.0.0.1 --directory docs/design/f04</code></pre>
+<p>시안과 저장소 파일 링크는 가이드 파일을 직접 열어 확인한다. 동작 예제와 템플릿은 저장소 루트에서 아래 명령을 실행한 뒤 표의 주소로 연다.</p>
+<pre><code>python3 -m http.server 8765 --bind 127.0.0.1 --directory docs/02-definition/design/ui/design-lab</code></pre>
 <table><thead><tr><th>확인 대상</th><th>열기</th></tr></thead><tbody>
 <tr><td>빠른 기록 → 넓게 쓰기 → 저장·실패 → 다시 읽기</td><td><a href="http://127.0.0.1:8765/">동작 프로토타입</a></td></tr>
 <tr><td>목록과 미리보기</td><td><a href="http://127.0.0.1:8765/templates/?screen=browse">탐색·목록형</a></td></tr>
@@ -32,13 +32,13 @@ pre { overflow: auto; padding: 1rem; background: #faebe4; }
 <p>동작 프로토타입에서는 하단 시험 설정으로 초기화·저장 실패를 재현한다. 화면 템플릿의 업무 버튼은 배치 검토용 비활성 예시다.</p>
 <h2>스타일 변경 시 수정 위치</h2>
 <table><thead><tr><th>변경 요청</th><th>실제 소스</th><th>변경 방법</th></tr></thead><tbody>
-<tr><td>앱 색상·글꼴·간격·모서리·포커스</td><td><a href="theme.css">docs/design/f04/theme.css</a></td><td>기본 토큰을 변경한다. 화면 바탕은 <code>--canvas</code>, 패널은 <code>--surface</code>, 주요 버튼은 <code>--accent</code>와 <code>--on-accent</code>, 키보드 포커스는 <code>--focus</code>를 사용한다.</td></tr>
-<tr><td>특정 검토 테마만 변경</td><td><a href="theme-sage.css">docs/design/f04/theme-sage.css</a></td><td>기본과 달라지는 토큰만 재정의한다. 선언하지 않은 값은 기본 테마에서 이어받는다.</td></tr>
-<tr><td>버튼·입력·패널·목록 스타일</td><td><a href="ui.css">docs/design/f04/ui.css</a></td><td><code>.surface</code>, <code>.primary</code>, <code>.actions</code>, <code>.records</code> 같은 공통 선택자를 수정한다. 이 파일은 프로토타입과 미리보기 양쪽에 적용된다.</td></tr>
-<tr><td>제목·본문·보조 패널·행동의 배치</td><td><a href="templates/layouts.css">docs/design/f04/templates/layouts.css</a></td><td><code>split</code>은 보조 영역이 있을 때 2:1 열을 구성하고 44rem 이하에서 한 열로 바꾼다. <code>reading</code>은 읽기 폭을 제한하고 <code>restricted</code>는 제한된 폭을 가운데 정렬한다.</td></tr>
-<tr><td>새 미리보기 화면 또는 영역 내용</td><td><a href="templates/index.html">docs/design/f04/templates/index.html</a></td><td>화면별 HTML 템플릿과 검토 링크를 추가한다. 공통 영역은 이 파일의 <code>page-layout</code>에서 정의한다.</td></tr>
-<tr><td>미리보기 조립·테마 적용</td><td><a href="templates/preview.js">docs/design/f04/templates/preview.js</a></td><td>URL의 <code>screen</code>을 선택해 영역을 채운다. <code>theme=sage</code>는 기본 토큰 뒤에 오버라이드를 로드하고 검토 링크에 유지한다.</td></tr>
-<tr><td>기록 화면의 합성 동작</td><td><a href="index.html">docs/design/f04/index.html</a> · <a href="lab.js">docs/design/f04/lab.js</a></td><td>입력·초안·초기화·저장 실패 흐름을 확인한다.</td></tr>
+<tr><td>앱 색상·글꼴·간격·모서리·포커스</td><td><a href="theme.css">docs/02-definition/design/ui/design-lab/theme.css</a></td><td>기본 토큰을 변경한다. 화면 바탕은 <code>--canvas</code>, 패널은 <code>--surface</code>, 주요 버튼은 <code>--accent</code>와 <code>--on-accent</code>, 키보드 포커스는 <code>--focus</code>를 사용한다.</td></tr>
+<tr><td>특정 검토 테마만 변경</td><td><a href="theme-sage.css">docs/02-definition/design/ui/design-lab/theme-sage.css</a></td><td>기본과 달라지는 토큰만 재정의한다. 선언하지 않은 값은 기본 테마에서 이어받는다.</td></tr>
+<tr><td>버튼·입력·패널·목록 스타일</td><td><a href="ui.css">docs/02-definition/design/ui/design-lab/ui.css</a></td><td><code>.surface</code>, <code>.primary</code>, <code>.actions</code>, <code>.records</code> 같은 공통 선택자를 수정한다. 이 파일은 프로토타입과 미리보기 양쪽에 적용된다.</td></tr>
+<tr><td>제목·본문·보조 패널·행동의 배치</td><td><a href="templates/layouts.css">docs/02-definition/design/ui/design-lab/templates/layouts.css</a></td><td><code>split</code>은 보조 영역이 있을 때 2:1 열을 구성하고 44rem 이하에서 한 열로 바꾼다. <code>reading</code>은 읽기 폭을 제한하고 <code>restricted</code>는 제한된 폭을 가운데 정렬한다.</td></tr>
+<tr><td>새 미리보기 화면 또는 영역 내용</td><td><a href="templates/index.html">docs/02-definition/design/ui/design-lab/templates/index.html</a></td><td>화면별 HTML 템플릿과 검토 링크를 추가한다. 공통 영역은 이 파일의 <code>page-layout</code>에서 정의한다.</td></tr>
+<tr><td>미리보기 조립·테마 적용</td><td><a href="templates/preview.js">docs/02-definition/design/ui/design-lab/templates/preview.js</a></td><td>URL의 <code>screen</code>을 선택해 영역을 채운다. <code>theme=sage</code>는 기본 토큰 뒤에 오버라이드를 로드하고 검토 링크에 유지한다.</td></tr>
+<tr><td>기록 화면의 합성 동작</td><td><a href="index.html">docs/02-definition/design/ui/design-lab/index.html</a> · <a href="lab.js">docs/02-definition/design/ui/design-lab/lab.js</a></td><td>입력·초안·초기화·저장 실패 흐름을 확인한다.</td></tr>
 </tbody></table>
 <p>예를 들어 주요 버튼 색을 시험하려면 <code>theme-sage.css</code>의 기존 <code>:root</code> 블록에서 <code>--accent</code>를 바꾼다. 밝은 버튼 배경을 사용할 경우 <code>--on-accent</code>도 함께 검토한다. 같은 화면을 기본 URL과 <code>theme=sage</code>에서 열어 버튼 글자, 포커스 아웃라인, 성공·오류 안내가 읽히는지 비교한다. 버튼을 옮기는 변경은 화면의 행동 영역이나 레이아웃에서 다룬다.</p>
 <h2>디자인 변경 구조 검토</h2>
@@ -54,7 +54,7 @@ pre { overflow: auto; padding: 1rem; background: #faebe4; }
 <p>- 앱 전체의 인상을 바꿀 때는 기본 또는 세이지 테마의 역할별 값을 바꾼다. 예를 들어 주요 버튼을 변경할 때는 <code>--accent</code>와 <code>--on-accent</code>를 함께 보고, 글꼴 변경은 먼저 <code>--font</code>에서 적용한다.</p>
 <p>- 기록 카드만 별도 색상을 써야 한다면 공유 <code>--surface</code>의 변경은 다른 패널에도 영향을 준다. 카드 규칙에서 <code>background: var(--record-card-surface, var(--surface));</code>처럼 기본값을 이어받게 하고, 카드 색상이 달라지는 테마에서만 값을 선언할 수 있다. <code>--record-card-surface</code>는 확장 예시다.</p>
 <p>- 공통 장식 이미지를 교체할 때는 하나의 테마 토큰을 해당 컴포넌트의 CSS에서 읽는다. 같은 이미지가 여러 화면에서 바뀌어야 하는 경우 공통 컴포넌트를 통해 적용한다. 화면의 작업 의미를 전달하는 아이콘은 해당 컴포넌트에서 접근 가능한 이름과 함께 관리한다.</p>
-<p>F04의 세이지 URL은 개발자 검토용 전환 경로다. 현재 Vue 제품의 전역 스타일은 별도 파일에서 로드된다. 제품에서 테마를 적용할 때는 공통 토큰과 컴포넌트 스타일을 앱 진입점에서 연결하고, 디자인 변경 후 동일한 기록·저장·탐색 동작을 확인한다. <a href="../../../apps/client/src/styles/main.css">현재 Vue 전역 스타일</a> · <a href="../../product/mvp-requirements.md">요구사항 SET-05·SET-06 및 NFR-11</a></p>
+<p>F04의 세이지 URL은 개발자 검토용 전환 경로다. 현재 Vue 제품의 전역 스타일은 별도 파일에서 로드된다. 제품에서 테마를 적용할 때는 공통 토큰과 컴포넌트 스타일을 앱 진입점에서 연결하고, 디자인 변경 후 동일한 기록·저장·탐색 동작을 확인한다. <a href="../../../../../apps/client/src/styles/main.css">현재 Vue 전역 스타일</a> · <a href="../../../requirements/requirements.md">요구사항 SET-05·SET-06 및 NFR-11</a></p>
 <h2>화면 시안과 템플릿 적용 위치</h2>
 <p>아래 이미지는 저장소에 있는 <strong>데스크톱 v2 디자인 시안</strong>이다. 문서 미리보기에서 그림이 표시되지 않으면 각 시안 아래의 PNG 파일을 열어 확인한다. 실제 F04 템플릿의 렌더링은 위 미리보기 링크에서 확인할 수 있다.</p>
 <h3>내 기록 홈 · 탐색과 목록</h3>
@@ -95,9 +95,9 @@ pre { overflow: auto; padding: 1rem; background: #faebe4; }
 <li><strong>제품 앱에 옮긴다.</strong> 아래 앱 소스의 진입점에 맞춰 공통 영역을 Vue의 이름 있는 슬롯으로 구성할 수 있다. 화면별 데이터·이벤트는 각 기능에서 연결한다. 목록에서 돌아올 때 선택 ID·스크롤·포커스를 복원하고, 작성 화면을 오갈 때 같은 초안을 유지한다. 한글 조합 중 Enter가 저장이나 단계 이동을 일으키지 않도록 한다.</li>
 </ol>
 <table><thead><tr><th>Vue 제품 소스</th><th>현재 역할</th></tr></thead><tbody>
-<tr><td><a href="../../../apps/client/src/main.ts">apps/client/src/main.ts</a> · <a href="../../../apps/client/src/styles/main.css">apps/client/src/styles/main.css</a></td><td>앱 진입과 전역 스타일 로드</td></tr>
-<tr><td><a href="../../../apps/client/src/App.vue">apps/client/src/App.vue</a> · <a href="../../../apps/client/src/app/router/index.ts">apps/client/src/app/router/index.ts</a></td><td>라우팅 화면 배치와 홈 경로 정의</td></tr>
-<tr><td><a href="../../../apps/client/src/pages/shared/HomePage.vue">apps/client/src/pages/shared/HomePage.vue</a></td><td>현재 앱의 홈 페이지</td></tr>
+<tr><td><a href="../../../../../apps/client/src/main.ts">apps/client/src/main.ts</a> · <a href="../../../../../apps/client/src/styles/main.css">apps/client/src/styles/main.css</a></td><td>앱 진입과 전역 스타일 로드</td></tr>
+<tr><td><a href="../../../../../apps/client/src/App.vue">apps/client/src/App.vue</a> · <a href="../../../../../apps/client/src/app/router/index.ts">apps/client/src/app/router/index.ts</a></td><td>라우팅 화면 배치와 홈 경로 정의</td></tr>
+<tr><td><a href="../../../../../apps/client/src/pages/shared/HomePage.vue">apps/client/src/pages/shared/HomePage.vue</a></td><td>현재 앱의 홈 페이지</td></tr>
 </tbody></table>
 <h2>HTML 템플릿의 공통 영역과 화면별 영역</h2>
 <p><code>templates/index.html</code>의 <code>page-layout</code>이 공통 구조를 정의하고, 각 예시는 <code>data-fill</code>로 내용을 채운다. 제품 Vue에서는 같은 경계를 props, 슬롯, 이벤트로 표현한다. 현재 앱의 <code>App.vue</code>는 <code>RouterView</code>를 제공하므로 아래 공통 셸과 페이지 컴포넌트 이름은 구현 위치를 설명하는 예시다.</p>
@@ -116,7 +116,7 @@ pre { overflow: auto; padding: 1rem; background: #faebe4; }
 <tr><td><code>apps/client/src/domain</code></td><td>기록일·완료 가능 조건·기록 식별 규칙을 정의한다.</td></tr>
 <tr><td><code>apps/client/src/adapters/tauri</code> → Rust</td><td>Tauri 어댑터가 요청·응답·오류를 변환한다. Rust가 보관함·키·SQLite와 관리 파일의 실제 저장 및 성공 판정을 맡는다.</td></tr>
 </tbody></table>
-<p><a href="../../architecture/overview.md#vs-01-로컬-일기-상세-설계">승인된 아키텍처의 VS-01 상세 설계</a></p>
+<p><a href="../../architecture.md#vs-01-로컬-일기-상세-설계">승인된 아키텍처의 VS-01 상세 설계</a></p>
 <h3>Vue 적용 예시</h3>
 <p>공통 <code>PageLayout.vue</code>에서 제목과 슬롯의 배치를 정한다. 아래는 작성 화면에 필요한 슬롯을 보여주는 예시다. <code>context</code>, <code>status</code>, <code>aside</code>도 같은 방식으로 필요한 유형에 추가할 수 있다.</p>
 <pre><code>&lt;script setup lang=&quot;ts&quot;&gt;
