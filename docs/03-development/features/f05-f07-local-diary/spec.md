@@ -1,6 +1,8 @@
-# M2/F05 암호화 저장·키·파일 참조 기반
+# M2/F05 암호화 저장·키·파일 참조 기반 및 F06·F07 공동 계약
 
-**상태: 상세화 중 · F06/F07 공동 리뷰 초안.** 관찰한 통합 기준은 `main`과 로컬 `origin/main`이 가리키는 `f2786e3b1fb3eef54ec9d3ae566ba441dcad824b`다. 팀 합의 SHA는 확인 대기다. 시작 시 작업 트리는 깨끗했다. F03 PR #4는 `8ade0f3`(소스 `0372725`), F04 PR #5는 `f2786e3`(소스 `42816ce`)에 병합됐다. 확인 당시 F03 원격 추적 브랜치의 후속 두 커밋(`a48f452`, `a1cf59a`)은 기준 커밋 밖에 있었다.
+**상태: 상세화 중 · F06/F07 공동 리뷰 초안.** 초안 작성 당시 통합 기준은 `main`과 로컬 `origin/main`이 가리키는 `f2786e3b1fb3eef54ec9d3ae566ba441dcad824b`다. 팀 합의 SHA는 확인 대기다. 시작 시 작업 트리는 깨끗했다. F03 PR #4는 `8ade0f3`(소스 `0372725`), F04 PR #5는 `f2786e3`(소스 `42816ce`)에 병합됐다. 확인 당시 F03 원격 추적 브랜치의 후속 두 커밋(`a48f452`, `a1cf59a`)은 기준 커밋 밖에 있었다.
+
+이후 F03 후속 커밋은 `11dd4e7`에, 이 초안은 `2ccfefd`에 병합됐다. [D-097](../../decisions.md#d-097-개발-운영-변경)에 따라 초기화·저장·조회 중 필요한 계약을 함께 확인하고 독립 구현을 병행한다. F05가 저장을 담당한다. F06·F07 자체 상세 설계나 구현 완료를 뜻하지 않는다.
 
 ## 범위와 착수 근거
 
@@ -8,13 +10,13 @@ F05는 활성 보관함 준비, 암호화된 기록 쓰기와 저장 ID 조회, 
 
 | 선행 | 확인된 증거 | 남은 조건 |
 | --- | --- | --- |
-| F01 | [macOS 재현](../../docs/delivery/f01-environment-reproduction.md)에서 `6015812`의 품질 검사·Tauri 실행을 확인했다. Windows 빌드·실행은 별도 환경 보고가 있다. | 같은 커밋의 Windows OS·도구·명령과 결과를 대조한다(Q-02·Q-04). |
-| F02 | [D-095·D-096](../../docs/decisions/decision-log.md), [DR-01~07과 VS-01](../../docs/product/domain-rules.md), [공통 아키텍처](../../docs/architecture/overview.md#선행-검증과-상세-결정). | 승인된 공통 규칙을 적용한다. |
-| S01·S02·S03·S05 | [Spike 절차](../../tooling/spikes/storage-key/README.md), [macOS 기록](../../tooling/spikes/storage-key/verification/2026-12-13-macos-6e4747a.md), [Windows 기록](../../tooling/spikes/storage-key/verification/2026-12-13-windows-5dbe488.md). 양 OS SQLCipher·관리 파일·OS 키와 양방향 복원 기록이 있다. | CLI 결과를 제품 Tauri 패키지·키 접근·파일 영속성 검증에 연결한다. 양방향 전송 해시 대조는 해당 기록에서 미완료다. |
-| S07 | 기준 커밋과 확인한 F03 후속 기록에서 양 OS 통과 증거 또는 승인 대안을 찾지 못했다. S06은 관리 사본 디코딩과 Tauri 표시 증거다. | [S07 시험](scenarios.md#s07-착수-증거)으로 양 OS 실제 파일 선택·취소, 앱 관리 경로·입출력·권한 실패를 확인하거나 승인 대안을 연결한다. [아키텍처의 F05 착수 규칙](../../docs/architecture/overview.md#선행-검증과-상세-결정)이 제품 초기화·저장·파일 명령 연결에 적용된다. |
-| F04·S13 | [F04 대표 화면과 시험](../../docs/design/f04/README.md#f01과-s13)을 기준으로 F06·F07 상태를 리뷰할 수 있다. | 양 OS 실 WebView 한글 입력·키보드 등 S13 증거는 F07의 별도 착수 조건이다. |
+| F01 | [macOS 재현](../../plan.md#f01-환경-재현)에서 `6015812`의 품질 검사·Tauri 실행을 확인했다. Windows 빌드·실행은 별도 환경 보고가 있다. | 독립 작업과 병행해 해당 제품 통합 완료 전 같은 커밋의 Windows OS·도구·명령과 결과를 대조한다(Q-02·Q-04). |
+| F02 | [D-095·D-096](../../decisions.md#결정-기록), [DR-01~07과 VS-01](../../../02-definition/requirements/domain-rules.md), [공통 아키텍처](../../../02-definition/design/architecture.md#선행-검증과-상세-결정). | 승인된 공통 규칙을 적용한다. |
+| S01·S02·S03·S05 | [Spike 절차](../../../../tooling/spikes/storage-key/README.md), [macOS 기록](../../../../tooling/spikes/storage-key/verification/2026-12-13-macos-6e4747a.md), [Windows 기록](../../../../tooling/spikes/storage-key/verification/2026-12-13-windows-5dbe488.md). 양 OS SQLCipher·관리 파일·OS 키와 양방향 복원 기록이 있다. | CLI 결과를 제품 Tauri 패키지·키 접근·파일 영속성 검증에 연결한다. 당시 미완료였던 전달 해시 중 [후속 검증](../../../../tooling/spikes/storage-key/verification/2026-12-16-macos-a48f452.md#s05-백업복원)에서 Windows → macOS 대조가 남아 F22로 인계한다. |
+| S07 | 초안 작성 당시 양 OS 통과 증거 또는 승인 대안 미확보. S06은 관리 사본 디코딩과 Tauri 표시 증거다. | [S07 시험](scenarios.md#s07-기능별-검증) 중 앱 내부 경로와 관리 파일 접근은 F05, 실제 선택·취소·외부 접근·권한 실패는 F08 개발 중 확인한다. |
+| F04·S13 | [F04 대표 화면과 시험](../../../02-definition/design/ui/design-lab/README.md#f01과-s13)을 기준으로 F06·F07 상태를 리뷰할 수 있다. | F07 편집 화면 구현 중 양 OS 실제 WebView 한글 입력·키보드 등 S13을 검증한다. |
 
-적용 기준은 [MVP-BL-001](../../docs/product/mvp-requirements.md)의 APP-01, REC-01~08, MED-02, NFR-02·14와 [D-053~D-057·D-090·D-093~D-096](../../docs/decisions/decision-log.md)이다. 아래 명령, 스키마, 파일 형식은 Q-06·Q-09의 구현 초안이다. 공동 검토가 끝나면 이 문서의 [초기화·저장 계약](#초기화저장-계약)을 F06·F07의 공통 참조로 사용한다.
+적용 기준은 [MVP-BL-001](../../../02-definition/requirements/requirements.md)의 APP-01, REC-01~08, MED-02, NFR-02·14와 [D-053~D-057·D-090·D-093~D-096](../../decisions.md#결정-기록)이다. 아래 명령, 스키마, 파일 형식은 Q-06·Q-09의 구현 초안이다. 공동 검토가 끝나면 이 문서의 [초기화·저장 계약](#초기화저장-계약)을 F06·F07의 공통 참조로 사용한다.
 
 ## 초기화·저장 계약
 
@@ -138,10 +140,10 @@ F05는 활성 보관함 준비, 암호화된 기록 쓰기와 저장 ID 조회, 
 
 ### 암호화와 키 접근(Q-09)
 
-- DB 후보는 Spike의 SQLCipher 4 Community와 `rusqlite`의 `bundled-sqlcipher-vendored-openssl` 구성이다. 제품 빌드에서 `cipher_version`, 키로 첫 SQL 읽기, 무키 비가독, release 링크·설치·재실행을 확인한다. DB 키를 첫 SQL 읽기 전에 설정하고 SQL 추적에 비밀값을 보내지 않는다. `journal_mode=DELETE`, `synchronous=EXTRA`, `temp_store=MEMORY`를 초기 후보로 두고 종료 시험에서 동작을 확인한다. Windows 빌드는 MSVC와 번들 OpenSSL 빌드에 필요한 Perl, 배포는 포함된 라이선스 고지를 확인한다. [S01 빌드 근거](../../tooling/spikes/storage-key/README.md#sqlcipher와-sqlite3-multiple-ciphers-비교) · [SQLCipher 파일 보호](https://www.zetetic.net/sqlcipher/design/) · [SQLite PRAGMA](https://www.sqlite.org/pragma.html#pragma_synchronous)
-- OS 보안 저장소 후보는 macOS Keychain의 서비스·계정과 Windows Credential Manager의 앱 전용 Generic Credential이다. 제품 서비스 식별자와 보관함 ID를 사용한다. 보관함마다 OS 난수로 생성한 DB용·파일용 32바이트 키를 별도 용도의 값으로 묶어 버전과 함께 하나의 자격 증명에 저장한다. Spike 합성 키와 서비스 식별자는 재사용하지 않는다. 접근 실패는 OS 코드로 누락·거부·기타 오류를 매핑하고 키 데이터는 Rust에 둔다. [S03 구현](../../tooling/spikes/storage-key/src/key_store.rs)
-- 관리 파일 후보는 S02의 AES-256-GCM이다. 제품 형식은 포맷 버전, 파일별 새 96비트 nonce, 암호문과 인증 태그를 담고, 버전 및 해당 논리 파일 ID를 인증 데이터에 묶는다. 같은 ID의 파일을 덮어쓰지 않는다. 복호화한 대상을 디스크에 임시 파일로 남기지 않는다. S02는 왕복과 변조 거부의 기술 근거이며 이 제품 포맷은 새로 시험한다. [S02 구현](../../tooling/spikes/storage-key/src/storage/images.rs)
-- F22는 별도 복구 키로 보호된 자료 세트를 검증해 복원한 후, 대상 보관함의 OS 키에 맞춰 다시 암호화하는 방향을 사용한다. 제품 백업 형식과 복구 UX는 Q-09에서 확정한다. F21은 저장 계층에 잠금 접근 제어를 연결한다. [S05 자료와 복원 결과](../../tooling/spikes/storage-key/README.md#s05)
+- DB 후보는 Spike의 SQLCipher 4 Community와 `rusqlite`의 `bundled-sqlcipher-vendored-openssl` 구성이다. 제품 빌드에서 `cipher_version`, 키로 첫 SQL 읽기, 무키 비가독, release 링크·설치·재실행을 확인한다. DB 키를 첫 SQL 읽기 전에 설정하고 SQL 추적에 비밀값을 보내지 않는다. `journal_mode=DELETE`, `synchronous=EXTRA`, `temp_store=MEMORY`를 초기 후보로 두고 종료 시험에서 동작을 확인한다. Windows 빌드는 MSVC와 번들 OpenSSL 빌드에 필요한 Perl, 배포는 포함된 라이선스 고지를 확인한다. [S01 빌드 근거](../../../../tooling/spikes/storage-key/README.md#sqlcipher와-sqlite3-multiple-ciphers-비교) · [SQLCipher 파일 보호](https://www.zetetic.net/sqlcipher/design/) · [SQLite PRAGMA](https://www.sqlite.org/pragma.html#pragma_synchronous)
+- OS 보안 저장소 후보는 macOS Keychain의 서비스·계정과 Windows Credential Manager의 앱 전용 Generic Credential이다. 제품 서비스 식별자와 보관함 ID를 사용한다. 보관함마다 OS 난수로 생성한 DB용·파일용 32바이트 키를 별도 용도의 값으로 묶어 버전과 함께 하나의 자격 증명에 저장한다. Spike 합성 키와 서비스 식별자는 재사용하지 않는다. 접근 실패는 OS 코드로 누락·거부·기타 오류를 매핑하고 키 데이터는 Rust에 둔다. [S03 구현](../../../../tooling/spikes/storage-key/src/key_store.rs)
+- 관리 파일 후보는 S02의 AES-256-GCM이다. 제품 형식은 포맷 버전, 파일별 새 96비트 nonce, 암호문과 인증 태그를 담고, 버전 및 해당 논리 파일 ID를 인증 데이터에 묶는다. 같은 ID의 파일을 덮어쓰지 않는다. 복호화한 대상을 디스크에 임시 파일로 남기지 않는다. S02는 왕복과 변조 거부의 기술 근거이며 이 제품 포맷은 새로 시험한다. [S02 구현](../../../../tooling/spikes/storage-key/src/storage/images.rs)
+- F22는 별도 복구 키로 보호된 자료 세트를 검증해 복원한 후, 대상 보관함의 OS 키에 맞춰 다시 암호화하는 방향을 사용한다. 제품 백업 형식과 복구 UX는 Q-09에서 확정한다. F21은 저장 계층에 잠금 접근 제어를 연결한다. [S05 자료와 복원 결과](../../../../tooling/spikes/storage-key/README.md#s05)
 
 ### 기록·관리 파일 공개 순서
 

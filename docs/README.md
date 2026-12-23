@@ -1,30 +1,31 @@
-# 프로젝트 문서
+# 하루의 이야기 문서
 
-하루 이야기의 프로젝트 정책, 아키텍처 결정, 운영 절차를 찾는 목차입니다. 프로젝트 문서의 적용 순서는 루트 작업 지침에서 확인합니다. [AGENTS.md](../AGENTS.md)
+번호는 탐색 순서다. [저장소 실행 방법](../README.md)과 [작업 지침](../AGENTS.md)을 확인한 뒤 필요한 항목만 읽는다. 공통 기준은 담당 문서에서 ID별 최신 승인 개정을 적용한다. 제안·초안과 실행 증거는 구분한다.
 
-## 문서 배치
+## 구현을 시작할 때
 
-| 주제 | 권장 경로 |
+[작업 방식](03-development/plan.md) → [Feature별 범위·의존성](03-development/backlog.md)에서 해당 ID를 찾아 관련 요구사항과 계약을 확인한다. 개별 진행 상태와 작업 간 차단 관계는 GitHub Issues, 검토와 통합은 PR에서 확인한다.
+
+**M2 첫 결과**는 [VS-01 인수 조건](02-definition/requirements/domain-rules.md#최초-로컬-일기-vertical-slice-인수-조건) 중 미가입 작성부터 재실행 후 재조회까지다. [F05 저장 설계와 F06·F07 공동 계약 초안](03-development/features/f05-f07-local-diary/spec.md) · [실패·복구 시나리오](03-development/features/f05-f07-local-diary/scenarios.md)
+
+| 찾을 내용 | 관리 위치 |
 | --- | --- |
-| 시스템 구조와 기술 제약 | `docs/architecture/` |
-| 주요 기술 결정과 근거 | `docs/decisions/` |
-| 배포, 운영, 복구 절차 | `docs/operations/` |
-| 제품 요구사항과 디자인 기준 | `docs/product/`, `docs/design/` |
+| 사용자·제품 목표·장기 방향 | [01 제품 개요](01-product/overview.md) |
+| MVP-BL-001, 우선순위, 인수 기준, ID별 개정 | [02 요구사항](02-definition/requirements/requirements.md) |
+| DR-01~DR-16 및 VS-01 | [공통 업무 규칙](02-definition/requirements/domain-rules.md) |
+| 시스템 경계, 저장·권한, 기술 검증 | [공통 아키텍처](02-definition/design/architecture.md) |
+| 현행 시안 19개, 화면별 적용 기준, Design Lab과 스타일 | [UI 기준](02-definition/design/ui/README.md) |
+| 개발 절차, 협업, 작업 ID, 마일스톤·검증 | [03 실행 계획](03-development/plan.md) |
+| F01~F29의 범위·완료 조건과 요구사항 추적 | [백로그](03-development/backlog.md) |
+| 승인 근거와 미확정 조건 | [결정 기록](03-development/decisions.md#결정-기록) · [질문과 미결 사항](03-development/decisions.md#질문과-미결-사항) |
+| 실행 증거 | [F01 환경 재현](03-development/plan.md#f01-환경-재현) · [F03 OS별 검증](../tooling/spikes/storage-key/README.md#verification-results) · [F04 화면 시험](02-definition/design/ui/design-lab/README.md) |
 
-거버넌스 문서를 추가할 때 이 목차에 문서 링크와 적용 범위를 기록합니다. 공유 규약은 주제별 문서 한 곳에 두고, 관련 문서는 해당 규약을 링크합니다.
+## 90 과거 근거
 
-## 문서 목록
+과거 선택의 이유나 당시 검증 범위가 필요할 때만 참조한다. 현행 기준은 위 문서에서 관리한다.
 
-| 문서 | 적용 범위 |
-| --- | --- |
-| [하루의 이야기 제품 개요와 주요 결정](product/brief.md) | 서비스 컨셉, 확정된 제품 방향, 데스크톱 UI 기준, 내부 MVP 제안과 미결정 사항 |
-| [MVP 요구사항 Baseline](product/mvp-requirements.md) | MVP-BL-001 승인 범위, 기능·비기능 요구사항, 우선순위, 화면·흐름 및 BDD 인수 기준(SSOT) |
-| [M1/F02 공통 도메인 규칙](product/domain-rules.md) | C01~C10 공통 계약, 결정 게이트 및 최초 로컬 일기 인수 조건 |
-| [M1/F02 공통 아키텍처 설계](architecture/overview.md) | 시스템 책임·저장 및 권한 경계, VS-01 상세 설계와 후속 착수 조건 |
-| [MVP 요구사항 최종 검토 기록](product/mvp-requirements-review.md) | 정합성 검토 발견 사항·추천 및 해결·승인 이력(요구사항 SSOT 아님) |
-| [미결정 사항](decisions/open-questions.md) | 정책 선택지·추천·영향 범위 및 결정 게이트 |
-| [결정 기록](decisions/decision-log.md) | 개발 저장소에서 신규 확정된 사용자 결정 |
-| [MVP 개발 실행 계획](delivery/mvp-development-plan.md) | 개발 단계·공수·기술 검증·인수 전략(D-094 승인) |
-| [M1/F04 Design Lab · 로컬 일기 UI](design/f04/README.md) | VS-01 대표 HTML·공통 스타일·테마 시험과 S13 인계 |
-| [MVP Feature Backlog](delivery/feature-backlog.md) | 승인된 실행 계획의 기능 분해·의존성·요구사항 추적성·Feature 진행 상태 |
-| [M2/F05 암호화 저장 상세 설계](../specs/f05/spec.md) | F05 착수 근거, 보관함 초기화와 기록 저장·조회, F06·F07 공동 계약 초안 |
+- [초기 기획과 검토 대안](90-archive/planning/brief.md)
+- [MVP 최종 검토 및 승인 과정](90-archive/mvp/mvp-requirements-review.md)
+- [시안 검토](90-archive/design/review-v2.md) · [제작 지시](90-archive/design/prompts-v2.md) · [대체된 이미지](90-archive/design/)
+
+공유 규약을 추가하거나 이동할 때 이 목차와 참조 링크를 함께 갱신한다.

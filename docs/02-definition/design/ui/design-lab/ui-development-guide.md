@@ -4,10 +4,10 @@ F04 화면 템플릿으로 배치와 스타일을 검토한 뒤, 승인된 구�
 
 ## 실행해서 확인하기
 
-저장소 루트에서 실행한다.
+시안과 저장소 파일 링크는 가이드 파일을 직접 열어 확인한다. 동작 예제와 템플릿은 저장소 루트에서 아래 명령을 실행한 뒤 표의 주소로 연다.
 
 ```sh
-python3 -m http.server 8765 --bind 127.0.0.1 --directory docs/design/f04
+python3 -m http.server 8765 --bind 127.0.0.1 --directory docs/02-definition/design/ui/design-lab
 ```
 
 | 확인 대상 | 열기 |
@@ -25,13 +25,13 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory docs/design/f04
 
 | 변경 요청 | 실제 소스 | 변경 방법 |
 | --- | --- | --- |
-| 앱 색상·글꼴·간격·모서리·포커스 | [docs/design/f04/theme.css](theme.css) | 기본 토큰을 변경한다. 화면 바탕은 `--canvas`, 패널은 `--surface`, 주요 버튼은 `--accent`와 `--on-accent`, 키보드 포커스는 `--focus`를 사용한다. |
-| 특정 검토 테마만 변경 | [docs/design/f04/theme-sage.css](theme-sage.css) | 기본과 달라지는 토큰만 재정의한다. 선언하지 않은 값은 기본 테마에서 이어받는다. |
-| 버튼·입력·패널·목록 스타일 | [docs/design/f04/ui.css](ui.css) | `.surface`, `.primary`, `.actions`, `.records` 같은 공통 선택자를 수정한다. 이 파일은 프로토타입과 미리보기 양쪽에 적용된다. |
-| 제목·본문·보조 패널·행동의 배치 | [docs/design/f04/templates/layouts.css](templates/layouts.css) | `split`은 보조 영역이 있을 때 2:1 열을 구성하고 44rem 이하에서 한 열로 바꾼다. `reading`은 읽기 폭을 제한하고 `restricted`는 제한된 폭을 가운데 정렬한다. |
-| 새 미리보기 화면 또는 영역 내용 | [docs/design/f04/templates/index.html](templates/index.html) | 화면별 HTML 템플릿과 검토 링크를 추가한다. 공통 영역은 이 파일의 `page-layout`에서 정의한다. |
-| 미리보기 조립·테마 적용 | [docs/design/f04/templates/preview.js](templates/preview.js) | URL의 `screen`을 선택해 영역을 채운다. `theme=sage`는 기본 토큰 뒤에 오버라이드를 로드하고 검토 링크에 유지한다. |
-| 기록 화면의 합성 동작 | [docs/design/f04/index.html](index.html) · [docs/design/f04/lab.js](lab.js) | 입력·초안·초기화·저장 실패 흐름을 확인한다. |
+| 앱 색상·글꼴·간격·모서리·포커스 | [docs/02-definition/design/ui/design-lab/theme.css](theme.css) | 기본 토큰을 변경한다. 화면 바탕은 `--canvas`, 패널은 `--surface`, 주요 버튼은 `--accent`와 `--on-accent`, 키보드 포커스는 `--focus`를 사용한다. |
+| 특정 검토 테마만 변경 | [docs/02-definition/design/ui/design-lab/theme-sage.css](theme-sage.css) | 기본과 달라지는 토큰만 재정의한다. 선언하지 않은 값은 기본 테마에서 이어받는다. |
+| 버튼·입력·패널·목록 스타일 | [docs/02-definition/design/ui/design-lab/ui.css](ui.css) | `.surface`, `.primary`, `.actions`, `.records` 같은 공통 선택자를 수정한다. 이 파일은 프로토타입과 미리보기 양쪽에 적용된다. |
+| 제목·본문·보조 패널·행동의 배치 | [docs/02-definition/design/ui/design-lab/templates/layouts.css](templates/layouts.css) | `split`은 보조 영역이 있을 때 2:1 열을 구성하고 44rem 이하에서 한 열로 바꾼다. `reading`은 읽기 폭을 제한하고 `restricted`는 제한된 폭을 가운데 정렬한다. |
+| 새 미리보기 화면 또는 영역 내용 | [docs/02-definition/design/ui/design-lab/templates/index.html](templates/index.html) | 화면별 HTML 템플릿과 검토 링크를 추가한다. 공통 영역은 이 파일의 `page-layout`에서 정의한다. |
+| 미리보기 조립·테마 적용 | [docs/02-definition/design/ui/design-lab/templates/preview.js](templates/preview.js) | URL의 `screen`을 선택해 영역을 채운다. `theme=sage`는 기본 토큰 뒤에 오버라이드를 로드하고 검토 링크에 유지한다. |
+| 기록 화면의 합성 동작 | [docs/02-definition/design/ui/design-lab/index.html](index.html) · [docs/02-definition/design/ui/design-lab/lab.js](lab.js) | 입력·초안·초기화·저장 실패 흐름을 확인한다. |
 
 예를 들어 주요 버튼 색을 시험하려면 `theme-sage.css`의 기존 `:root` 블록에서 `--accent`를 바꾼다. 밝은 버튼 배경을 사용할 경우 `--on-accent`도 함께 검토한다. 같은 화면을 기본 URL과 `theme=sage`에서 열어 버튼 글자, 포커스 아웃라인, 성공·오류 안내가 읽히는지 비교한다. 버튼을 옮기는 변경은 화면의 행동 영역이나 레이아웃에서 다룬다.
 
@@ -53,7 +53,7 @@ F04 HTML은 색상·글꼴·크기처럼 여러 화면에 공통 적용되는 �
 - 기록 카드만 별도 색상을 써야 한다면 공유 `--surface`의 변경은 다른 패널에도 영향을 준다. 카드 규칙에서 `background: var(--record-card-surface, var(--surface));`처럼 기본값을 이어받게 하고, 카드 색상이 달라지는 테마에서만 값을 선언할 수 있다. `--record-card-surface`는 확장 예시다.
 - 공통 장식 이미지를 교체할 때는 하나의 테마 토큰을 해당 컴포넌트의 CSS에서 읽는다. 같은 이미지가 여러 화면에서 바뀌어야 하는 경우 공통 컴포넌트를 통해 적용한다. 화면의 작업 의미를 전달하는 아이콘은 해당 컴포넌트에서 접근 가능한 이름과 함께 관리한다.
 
-F04의 세이지 URL은 개발자 검토용 전환 경로다. 현재 Vue 제품의 전역 스타일은 별도 파일에서 로드된다. 제품에서 테마를 적용할 때는 공통 토큰과 컴포넌트 스타일을 앱 진입점에서 연결하고, 디자인 변경 후 동일한 기록·저장·탐색 동작을 확인한다. [현재 Vue 전역 스타일](../../../apps/client/src/styles/main.css) · [요구사항 SET-05·SET-06 및 NFR-11](../../product/mvp-requirements.md)
+F04의 세이지 URL은 개발자 검토용 전환 경로다. 현재 Vue 제품의 전역 스타일은 별도 파일에서 로드된다. 제품에서 테마를 적용할 때는 공통 토큰과 컴포넌트 스타일을 앱 진입점에서 연결하고, 디자인 변경 후 동일한 기록·저장·탐색 동작을 확인한다. [현재 Vue 전역 스타일](../../../../../apps/client/src/styles/main.css) · [요구사항 SET-05·SET-06 및 NFR-11](../../../requirements/requirements.md)
 
 ## 화면 시안과 템플릿 적용 위치
 
@@ -98,7 +98,7 @@ F04의 세이지 URL은 개발자 검토용 전환 경로다. 현재 Vue 제품�
 3. **미리보기에서 배치한다.** 아래처럼 검토용 내비게이션 링크와 화면 템플릿을 각각 추가한다. `data-screen` 값과 `template`의 ID를 일치시킨다.
 
    ```html
-   <li><a href="?screen=empty-records" data-screen="empty-records">빈 보관함</a></li>
+   <li><a href="../../../../design/f04/?screen=empty-records" data-screen="empty-records">빈 보관함</a></li>
    ```
 
    ```html
@@ -119,9 +119,9 @@ F04의 세이지 URL은 개발자 검토용 전환 경로다. 현재 Vue 제품�
 
 | Vue 제품 소스 | 현재 역할 |
 | --- | --- |
-| [apps/client/src/main.ts](../../../apps/client/src/main.ts) · [apps/client/src/styles/main.css](../../../apps/client/src/styles/main.css) | 앱 진입과 전역 스타일 로드 |
-| [apps/client/src/App.vue](../../../apps/client/src/App.vue) · [apps/client/src/app/router/index.ts](../../../apps/client/src/app/router/index.ts) | 라우팅 화면 배치와 홈 경로 정의 |
-| [apps/client/src/pages/shared/HomePage.vue](../../../apps/client/src/pages/shared/HomePage.vue) | 현재 앱의 홈 페이지 |
+| [apps/client/src/main.ts](../../../../../apps/client/src/main.ts) · [apps/client/src/styles/main.css](../../../../../apps/client/src/styles/main.css) | 앱 진입과 전역 스타일 로드 |
+| [apps/client/src/App.vue](../../../../../apps/client/src/App.vue) · [apps/client/src/app/router/index.ts](../../../../../apps/client/src/app/router/index.ts) | 라우팅 화면 배치와 홈 경로 정의 |
+| [apps/client/src/pages/shared/HomePage.vue](../../../../../apps/client/src/pages/shared/HomePage.vue) | 현재 앱의 홈 페이지 |
 
 ## HTML 템플릿의 공통 영역과 화면별 영역
 
@@ -145,7 +145,7 @@ F04의 세이지 URL은 개발자 검토용 전환 경로다. 현재 Vue 제품�
 | `apps/client/src/domain` | 기록일·완료 가능 조건·기록 식별 규칙을 정의한다. |
 | `apps/client/src/adapters/tauri` → Rust | Tauri 어댑터가 요청·응답·오류를 변환한다. Rust가 보관함·키·SQLite와 관리 파일의 실제 저장 및 성공 판정을 맡는다. |
 
-[승인된 아키텍처의 VS-01 상세 설계](../../architecture/overview.md#vs-01-로컬-일기-상세-설계)
+[승인된 아키텍처의 VS-01 상세 설계](../../architecture.md#vs-01-로컬-일기-상세-설계)
 
 ### Vue 적용 예시
 

@@ -1,6 +1,6 @@
 # M1/F04 Design Lab · 로컬 일기 UI
 
-[HTML 템플릿](index.html)은 빠른 기록 → 넓게 쓰기 → 저장 → 다시 읽기를 한 페이지에서 재현한다. D-093·D-095·D-096을 작업 기준으로 삼았다. [요구사항](../../product/mvp-requirements.md) · [도메인 규칙](../../product/domain-rules.md) · [VS-01 설계](../../architecture/overview.md) · [결정 기록](../../decisions/decision-log.md)
+[HTML 템플릿](index.html)은 빠른 기록 → 넓게 쓰기 → 저장 → 다시 읽기를 한 페이지에서 재현한다. D-093·D-095·D-096을 작업 기준으로 삼았다. [요구사항](../../../requirements/requirements.md) · [도메인 규칙](../../../requirements/domain-rules.md) · [VS-01 설계](../../architecture.md) · [결정 기록](../../../../03-development/decisions.md#결정-기록)
 
 [공통 화면 템플릿 설계](templates/README.md)에서 탐색·작성·단계형·접근 제한의 배치와 재사용 계약을 확인할 수 있다.
 
@@ -11,7 +11,7 @@
 저장소 루트에서 아래 명령을 실행하고 [기본 테마](http://127.0.0.1:8765/) 또는 [세이지 시험 테마](http://127.0.0.1:8765/?theme=sage)를 연다.
 
 ```sh
-python3 -m http.server 8765 --bind 127.0.0.1 --directory docs/design/f04
+python3 -m http.server 8765 --bind 127.0.0.1 --directory docs/02-definition/design/ui/design-lab
 ```
 
 하단 **Design Lab 시험 설정**에서 초기화와 저장 실패를 각각 전환한다. **보관함 다시 열기**는 합성 저장본을 유지한 채 초기화와 목록 조회를 다시 실행한다. 페이지 새로고침은 메모리의 시험 자료를 초기화한다.
@@ -25,7 +25,7 @@ python3 -m http.server 8765 --bind 127.0.0.1 --directory docs/design/f04
 | [첫 실행](../desktop-v2/01-welcome.png) | 준비·빈 목록·초기화 실패와 재시도를 표현한다. 정책 안내와 실제 장애별 복구 문구는 F06의 Q-01·Q-06·Q-08·Q-09에서 상세화한다. |
 | SET-05·Q-16 | 제품 기본 테마와 개발자 교체 구조를 적용했다. 사용자 선택·저장은 SET-06 후속 범위다. |
 
-[v2 검토](../desktop-v2/review-v2.md) · [미결정 사항](../../decisions/open-questions.md)
+[현행 UI 기준](../README.md) · [미결정 사항](../../../../03-development/decisions.md#질문과-미결-사항)
 
 ## 스타일 가이드
 
@@ -60,7 +60,7 @@ D-096이 포함된 기준 커밋 `9e70b89b15acd5bde0aee5e03c031fce1d930f8f` 위�
 | macOS | F01 기록 커밋 `1dbb02c`에서 Mac Studio arm64, macOS 26.6.2, Tauri 기동·API 연결을 확인했다. F01 시험 기준은 `6015812`다. | Swift/WKWebView 시험 셸을 컴파일했으나 샌드박스에서 WebKit 서비스 연결 오류가 발생해 결과를 얻지 못했다. 실제 한글 IME·삭제·붙여넣기·키보드·확대 미검증. |
 | Windows | 별도 환경의 빌드·실행 보고가 있다. OS·CPU·동일 기준 SHA·실행 명령 증거는 확보하지 못했다. | 동일 템플릿의 WebView2 실행 환경과 관찰 결과를 확보하지 못했다. 미검증. |
 
-실기기에서는 제품과 같은 엔진의 별도 WebView 셸로 이 정적 페이지를 열고 OS·CPU·WebView 버전·입력기·커밋·실행 방법을 기록한다.
+F07에서는 양 OS의 실제 제품 편집 화면에서 아래 항목을 검증하고 OS·CPU·WebView 버전·입력기·커밋·실행 방법을 기록한다. 같은 엔진의 별도 WebView 셸에서 수행한 정적 페이지 시험은 보조 근거로 구분한다.
 
 1. 두벌식으로 “오늘은 비가 왔다”를 조합한다. 조합 중 Space·Enter·Backspace를 눌러 공백·확정·삭제와 의도치 않은 저장·화면 전환 여부를 살핀다.
 2. 한글 여러 줄을 붙여넣고 일부를 삭제한다. 빠른 기록과 넓게 쓰기를 왕복해 같은 ID·날짜·줄바꿈·본문을 확인한다.
@@ -75,4 +75,4 @@ D-096이 포함된 기준 커밋 `9e70b89b15acd5bde0aee5e03c031fce1d930f8f` 위�
 | F06 | 초기화 성공 후 기록 셸을 연다. 오류 시 원인·다음 행동·재시도 초점을 제공하고 F05의 결과, 키 오류 및 정책 안내를 연결한다. |
 | F07 | 동일 초안 ID를 공유하며 완료 성공 후에만 목록을 갱신한다. 상세는 저장 ID로 조회한다. 기존 수정 실패 때 정상본과 실패 입력을 분리한다. Q-13a·Q-13b, 실제 프로세스 재실행·조회와 양 OS S13을 인수 조건에 연결한다. |
 
-HTML/CSS 첫 증분 구현과 합성 흐름 브라우저 시험을 완료했다. F04 전체 검증에는 양 OS S13 증거가 남아 있다.
+HTML/CSS 첫 증분 구현과 합성 흐름 브라우저 시험을 완료했다. 남은 양 OS S13 시험은 F07 편집 화면 구현 중 수행해 F07 완료 전에 확인하고 그 결과를 F04 검증 근거로 연결한다.
