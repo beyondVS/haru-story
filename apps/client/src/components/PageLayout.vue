@@ -9,6 +9,7 @@ const heading = useTemplateRef('heading')
 function focusTitle() {
   heading.value?.focus()
 }
+defineExpose({ focusTitle })
 onMounted(focusTitle)
 watch(() => props.title, focusTitle, { flush: 'post' })
 </script>

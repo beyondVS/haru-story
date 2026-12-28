@@ -18,7 +18,7 @@ export function useDiaryEditor(
   vault: Vault,
   session: {
     available: () => boolean
-    refresh: () => Promise<void>
+    refresh: (recordId: string) => Promise<void>
     block: () => void
   },
 ) {
@@ -72,10 +72,10 @@ export function useDiaryEditor(
     if (!pending.value && !composing.value && phase.value !== 'unknown') reset()
   }
 
-  async function saved() {
+  async function saved(recordId: string) {
     reset()
     phase.value = 'saved'
-    await session.refresh()
+    await session.refresh(recordId)
   }
 
   // 응답 유실 뒤에는 제출한 원본을 잠그고 조회만 한다. 미저장이 확인돼야 다시 쓸 수 있다.
@@ -95,7 +95,7 @@ export function useDiaryEditor(
         record.recordDate === submitted.recordDate &&
         Date.parse(record.createdAt) === Date.parse(submitted.createdAt)
       ) {
-        await saved()
+        await saved(submitted.recordId)
       } else {
         phase.value = 'conflict'
       }
@@ -125,7 +125,7 @@ export function useDiaryEditor(
     phase.value = 'saving'
     const result = await vault.save(submitted)
     if (result.status === 'saved' && result.recordId === submitted.recordId) {
-      await saved()
+      await saved(submitted.recordId)
     } else if (
       result.status === 'saved' ||
       result.code === 'SAVE_OUTCOME_UNKNOWN' ||

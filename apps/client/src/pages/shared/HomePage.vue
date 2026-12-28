@@ -1,17 +1,79 @@
 <script setup lang="ts">
-import { useTemplateRef } from 'vue'
+import { computed, useTemplateRef, watch } from 'vue'
 import DiaryComposer from '../../components/DiaryComposer.vue'
 import type { DiaryEditor } from '../../application/useDiaryEditor'
-import type { ListResult } from '../../application/vault'
+import type { RecordDetail } from '../../application/useVaultSession'
+import RecordReader from '../../components/RecordReader.vue'
+import type { ListResult, RecordPreview } from '../../application/vault'
 import PageLayout from '../../components/PageLayout.vue'
 
-defineProps<{ list: ListResult | null; editor: DiaryEditor }>()
+const props = defineProps<{
+  list: ListResult | null
+  editor: DiaryEditor
+  detail: RecordDetail | null
+}>()
 const composer = useTemplateRef('composer')
-defineEmits<{ retry: [] }>()
+const emit = defineEmits<{
+  retry: []
+  open: [recordId: string]
+  back: []
+  retryDetail: []
+}>()
+
+const historyHeading = useTemplateRef('historyHeading')
+function retryList() {
+  historyHeading.value?.focus()
+  emit('retry')
+}
+
+const groups = computed(() => {
+  const dates = new Map<string, RecordPreview[]>()
+  if (props.list?.status === 'listed') {
+    for (const record of props.list.records) {
+      const group = dates.get(record.recordDate)
+      if (group) group.push(record)
+      else dates.set(record.recordDate, [record])
+    }
+  }
+  return dates
+})
+
+let returnTo: { recordId: string; scroll: number } | undefined
+watch(
+  () => props.detail,
+  (current, previous) => {
+    if (current && !previous) {
+      returnTo = { recordId: current.recordId, scroll: window.scrollY }
+    }
+  },
+)
+watch(
+  () => props.list,
+  (list) => {
+    if (!list || !returnTo || props.detail) return
+    const row = document.getElementById('record-' + returnTo.recordId)
+    if (row) {
+      window.scrollTo(0, returnTo.scroll)
+      row.focus({ preventScroll: true })
+      row.scrollIntoView({ block: 'nearest' })
+    } else {
+      historyHeading.value?.focus()
+    }
+    returnTo = undefined
+  },
+  { flush: 'post' },
+)
 </script>
 
 <template>
+  <RecordReader
+    v-if="detail"
+    :detail="detail"
+    @retry="$emit('retryDetail')"
+    @back="$emit('back')"
+  />
   <PageLayout
+    v-else
     layout="reading"
     :class="{ 'wide-page': editor.wide }"
     :title="editor.wide ? '넓게 쓰기' : '내 기록'"
@@ -27,7 +89,7 @@ defineEmits<{ retry: [] }>()
       class="history"
       aria-labelledby="history-heading"
     >
-      <h2 id="history-heading">다시 읽기</h2>
+      <h2 id="history-heading" ref="historyHeading" tabindex="-1">다시 읽기</h2>
       <p v-if="!list" role="status">기록을 불러오고 있어요.</p>
       <div v-else-if="list.status === 'error'" class="surface">
         <p role="alert">완료한 기록을 불러오지 못했어요.</p>
@@ -35,21 +97,40 @@ defineEmits<{ retry: [] }>()
           type="button"
           class="primary"
           :disabled="editor.pending"
-          @click="$emit('retry')"
+          @click="retryList"
         >
           다시 불러오기
         </button>
       </div>
-      <ul v-else-if="list.records.length" class="records">
-        <li
-          v-for="record in list.records"
-          :key="record.recordId"
-          class="surface"
+      <div v-else-if="groups.size" class="record-days">
+        <section
+          v-for="[date, records] in groups"
+          :key="date"
+          class="record-group"
         >
-          <time :datetime="record.recordDate">{{ record.recordDate }}</time>
-          <p>{{ record.preview }}</p>
-        </li>
-      </ul>
+          <h3>
+            <time :datetime="date">{{ date }}</time>
+          </h3>
+          <ul class="records">
+            <li v-for="(record, index) in records" :key="record.recordId">
+              <button
+                :id="'record-' + record.recordId"
+                type="button"
+                :disabled="editor.pending || editor.composing"
+                :aria-label="
+                  date + ' ' + (index + 1) + '번째 기록 읽기 ' + record.preview
+                "
+                @click="$emit('open', record.recordId)"
+              >
+                <span>{{ record.preview }}</span>
+                <span class="read-action"
+                  >읽기 <span aria-hidden="true">›</span></span
+                >
+              </button>
+            </li>
+          </ul>
+        </section>
+      </div>
       <div v-else class="surface empty">
         <img src="../../assets/journal.svg?no-inline" alt="" width="100" />
         <div>

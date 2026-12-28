@@ -47,6 +47,7 @@ main {
   margin-inline: auto;
   flex: 1;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 .page {
   width: 100%;
@@ -179,15 +180,82 @@ summary {
 .welcome button span {
   margin-left: var(--space-1);
 }
+.record-days,
+.record-group,
+.records {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-1);
+}
+.record-days {
+  gap: var(--space-3);
+}
+.record-group h3 {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  gap: var(--space-1);
+}
+.record-group h3::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--sprout);
+}
 .records {
   list-style: none;
+  margin: 0;
   padding: 0;
-  display: grid;
-  gap: var(--space-2);
 }
-.records p {
+.records li {
+  min-width: 0;
+}
+.records button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2);
+  border-color: var(--border);
+  font-weight: 500;
+  font-size: var(--body-text);
+  scroll-margin: var(--space-1);
+}
+.records button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.records button > span:first-child {
+  overflow: hidden;
+  white-space: pre;
+  text-overflow: ellipsis;
+}
+.read-action {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: var(--space-1);
+  color: var(--accent);
+  font-size: var(--small);
+  font-weight: 700;
+}
+.read-action span {
+  font-size: var(--section-title);
+}
+.saved {
+  color: var(--success);
+  margin-bottom: var(--space-2);
+}
+.record-body p {
+  white-space: pre-wrap;
+  word-break: normal;
   font-size: var(--body-text);
   line-height: var(--body-leading);
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-2);
+  margin-top: var(--space-2);
 }
 .empty {
   display: flex;

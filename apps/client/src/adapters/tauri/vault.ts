@@ -22,7 +22,10 @@ function isObject(value: unknown): value is Record<string, unknown> {
 
 function isPreview(value: unknown): value is RecordPreview {
   return (
-    isObject(value) && hasIdentity(value) && typeof value.preview === 'string'
+    isObject(value) &&
+    hasIdentity(value) &&
+    typeof value.preview === 'string' &&
+    !value.preview.includes('\n')
   )
 }
 
@@ -99,7 +102,9 @@ export function createVault(call: Invoke = invoke): Vault {
       if (
         value.status === 'listed' &&
         Array.isArray(value.records) &&
-        value.records.every(isPreview)
+        value.records.every(isPreview) &&
+        new Set(value.records.map((record) => record.recordId)).size ===
+          value.records.length
       ) {
         return { status: 'listed', records: value.records }
       }

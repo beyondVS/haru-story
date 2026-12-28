@@ -13,8 +13,29 @@ const example: DiaryRecord = {
 // 개발 미리보기의 합성 자료만 메모리에 둔다. 첫 오류 뒤에는 정상 재시도를 허용한다.
 export function createMockInvoke(scenario: string | null): Invoke {
   const records = new Map<string, DiaryRecord>()
-  if (scenario === 'records' || scenario === 'list-error')
+  if (
+    scenario === 'records' ||
+    scenario === 'list-error' ||
+    scenario === 'detail-error' ||
+    scenario === 'not-found'
+  )
     records.set(example.recordId, example)
+  if (scenario === 'records') {
+    const earlier = {
+      ...example,
+      recordId: 'fec9bf0b-15dd-49a8-a6f5-c87a37e07e90',
+      recordDate: '2026-12-14',
+      body: '해가 지기 전에 동네를 한 바퀴 걸었다.\n골목에 작은 책방이 생겼다.',
+    }
+    const sameDay = {
+      ...example,
+      recordId: '02053432-f22d-44f0-b5d8-887fafec2143',
+      createdAt: '2026-12-16T01:20:00.000Z',
+      body: '오랜만에 친구와 나눈 저녁\n따뜻한 국을 두 그릇이나 비웠다.',
+    }
+    records.set(earlier.recordId, earlier)
+    records.set(sameDay.recordId, sameDay)
+  }
   let firstOpen = true
   let firstList = true
   let firstSave = true
@@ -59,7 +80,18 @@ export function createMockInvoke(scenario: string | null): Invoke {
           ),
         }
       case 'get_record': {
-        if (firstCheck && scenario === 'verify-error') {
+        if (
+          firstCheck &&
+          scenario === 'not-found' &&
+          args.recordId === example.recordId
+        ) {
+          firstCheck = false
+          records.delete(example.recordId)
+        }
+        if (
+          firstCheck &&
+          (scenario === 'verify-error' || scenario === 'detail-error')
+        ) {
           firstCheck = false
           return { status: 'error', code: 'RECORD_READ_FAILED' }
         }

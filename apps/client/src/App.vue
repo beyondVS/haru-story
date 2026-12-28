@@ -6,7 +6,16 @@ import StartupPage from './pages/shared/StartupPage.vue'
 import WelcomePage from './pages/shared/WelcomePage.vue'
 
 const props = defineProps<{ vault: Vault; preview: boolean }>()
-const { screen, initialize, enterHome, editor } = useVaultSession(props.vault)
+const {
+  screen,
+  initialize,
+  enterHome,
+  editor,
+  detail,
+  openRecord,
+  retryDetail,
+  closeDetail,
+} = useVaultSession(props.vault)
 function warnUnsaved(event: BeforeUnloadEvent) {
   if (editor.hasDraft || editor.composing) event.preventDefault()
 }
@@ -41,6 +50,10 @@ onUnmounted(() => window.removeEventListener('beforeunload', warnUnsaved))
       v-if="screen.page === 'home'"
       :list="screen.list"
       :editor="editor"
+      :detail="detail"
+      @open="openRecord"
+      @retry-detail="retryDetail"
+      @back="closeDetail"
       @retry="enterHome"
     />
     <WelcomePage v-else-if="screen.page === 'welcome'" @start="enterHome" />
