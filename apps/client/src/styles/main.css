@@ -1,20 +1,221 @@
-:root {
-  font-family: system-ui, sans-serif;
-  color: #2d271f;
-  background: #f7f1e5;
-}
+@import './theme.css';
 
+* {
+  box-sizing: border-box;
+}
 body {
   margin: 0;
+  font: var(--text)/1.55 var(--font);
+  color: var(--ink);
+  background: var(--canvas) var(--canvas-image) no-repeat;
+  min-height: 100vh;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
-
+#app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+.masthead,
+.masthead strong,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+.masthead {
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--tint);
+  background: var(--surface);
+  font-size: var(--section-title);
+}
+.masthead svg {
+  color: var(--sprout);
+}
+.masthead small,
+.context,
+time {
+  color: var(--muted);
+  font-size: var(--small);
+}
 main {
-  max-width: 36rem;
-  margin: 12vh auto;
-  padding-inline: 1.5rem;
+  width: 100%;
+  padding: var(--space-4);
+  margin-inline: auto;
+  flex: 1;
+  display: grid;
 }
-
+.page {
+  width: 100%;
+  margin-inline: auto;
+}
+.page > section {
+  min-width: 0;
+}
+.restricted,
+.reading {
+  max-width: var(--reading-width);
+}
+.restricted,
+.welcome {
+  align-self: center;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: var(--title);
+  line-height: 1.35;
+  letter-spacing: -0.04em;
+  margin-bottom: var(--space-2);
+}
+h2 {
+  font-size: var(--section-title);
+  line-height: 1.4;
+}
+.actions {
+  margin-top: var(--space-3);
+}
+.surface {
+  background: var(--surface);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
 button {
   font: inherit;
-  padding: 0.5rem 0.8rem;
+  font-weight: 700;
+  color: inherit;
+  cursor: pointer;
+  min-height: var(--control-size);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+.primary:hover {
+  background: var(--ink);
+}
+:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: var(--focus-width);
+}
+[role='alert'] {
+  color: var(--error);
+}
+[role='alert'] + button {
+  margin-top: var(--space-2);
+}
+
+.welcome {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  max-width: 75rem;
+  gap: var(--space-4);
+  align-items: center;
+}
+.journal {
+  width: 100%;
+  max-width: 36rem;
+  justify-self: center;
+}
+.welcome h1 {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  margin-bottom: var(--space-1);
+}
+.intro {
+  color: var(--muted);
+  margin-bottom: var(--space-3);
+}
+.principles {
+  display: grid;
+  gap: var(--space-2);
+}
+.principles > div {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--space-2);
+}
+.principles svg {
+  grid-row: span 3;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0.625rem;
+  border-radius: var(--radius);
+  background: var(--secondary);
+  fill: none;
+  stroke: var(--success);
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.principles p,
+details {
+  grid-column: 2;
+  color: var(--muted);
+  font-size: var(--small);
+  margin-top: 0.25rem;
+}
+summary {
+  color: var(--accent);
+  cursor: pointer;
+  font-weight: 600;
+}
+.welcome button {
+  width: 100%;
+  font-size: var(--section-title);
+  padding-block: 0.75rem;
+}
+.welcome button span {
+  margin-left: var(--space-1);
+}
+.records {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.records p {
+  font-size: var(--body-text);
+  line-height: var(--body-leading);
+}
+.empty {
+  text-align: center;
+}
+.empty img {
+  max-width: 100%;
+}
+
+@media (max-width: 48rem) {
+  .welcome {
+    grid-template-columns: 1fr;
+    max-width: 34rem;
+    gap: var(--space-2);
+  }
+  .journal {
+    max-width: 12rem;
+  }
+  main,
+  .masthead,
+  .surface {
+    padding: var(--space-2);
+  }
+}
+@media (max-width: 26rem) {
+  .principles > div {
+    display: block;
+  }
+  .principles svg {
+    display: none;
+  }
 }
