@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { after, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { clearMocks, mockIPC } from '@tauri-apps/api/mocks'
 import { createServer } from 'vite'
 import { h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
@@ -595,4 +596,93 @@ test('중복 ID와 여러 줄인 미리보기는 목록 조회 실패로 처리�
       code: 'RECORD_READ_FAILED',
     })
   }
+})
+
+test('Tauri JS 호출로 새 화면 세션에서 키 복구 후 저장한 두 건을 ID별로 다시 읽는다', async (t) => {
+  // 실제 invoke 경로를 사용하되 Rust 대신 메모리 저장소만 두 세션이 공유한다.
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'window')
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: {} })
+  t.after(() => {
+    clearMocks()
+    if (previous) Object.defineProperty(globalThis, 'window', previous)
+    else delete globalThis.window
+  })
+
+  const storage = createMockInvoke('empty')
+  const calls = []
+  let missingKey = false
+  mockIPC(async (command, args) => {
+    calls.push([command, args])
+    if (command === 'initialize_vault' && missingKey)
+      return { status: 'error', code: 'KEY_MISSING' }
+    return storage(command, args)
+  })
+
+  const first = useVaultSession(createVault())
+  await first.initialize()
+  assert.equal(first.screen.value.page, 'welcome')
+  await first.enterHome()
+  const bodies = [draft.body, '같은 날의 기록\n두 번째 본문']
+  for (const body of bodies) {
+    first.editor.recordDate = draft.recordDate
+    first.editor.body = body
+    first.editor.toggleWidth()
+    first.editor.toggleWidth()
+    await first.editor.complete()
+    assert.equal(first.editor.phase, 'saved')
+    await first.closeDetail()
+  }
+  const writes = calls.filter(([command]) => command === 'save_record')
+  assert.equal(writes.length, 2)
+  const records = writes.map(([, { request }]) => request)
+  assert.notEqual(records[0].recordId, records[1].recordId)
+  assert.deepEqual(
+    records.map((record) => record.body),
+    bodies,
+  )
+  assert.ok(records.every((record) => record.recordDate === draft.recordDate))
+  calls.length = 0
+
+  missingKey = true
+  const reopened = useVaultSession(createVault())
+  await reopened.initialize()
+  assert.deepEqual(reopened.screen.value, {
+    page: 'blocked',
+    code: 'KEY_MISSING',
+  })
+  await reopened.enterHome()
+  assert.deepEqual(calls, [['initialize_vault', {}]])
+  missingKey = false
+  await reopened.initialize()
+  assert.equal(reopened.editor.hasDraft, false)
+  const listed = reopened.screen.value.list.records
+  assert.equal(listed.length, 2)
+  assert.deepEqual(calls.slice(1), [
+    ['initialize_vault', {}],
+    ['list_records', {}],
+  ])
+  for (const {
+    recordId,
+    recordDate,
+    createdAt,
+    body,
+  } of records.toReversed()) {
+    assert.deepEqual(
+      listed.find((entry) => entry.recordId === recordId),
+      {
+        recordId,
+        recordDate,
+        createdAt,
+        preview: body.split('\n', 1)[0],
+      },
+    )
+    await reopened.openRecord(recordId)
+    assert.deepEqual(calls.at(-1), ['get_record', { recordId }])
+    assert.deepEqual(reopened.detail.value.result, {
+      status: 'found',
+      record: { recordId, recordDate, createdAt, body, fileIds: [] },
+    })
+    await reopened.closeDetail()
+  }
+  assert.ok(!calls.some(([command]) => command === 'save_record'))
 })
