@@ -75,7 +75,7 @@ watch(
   <PageLayout
     v-else
     layout="reading"
-    :class="{ 'wide-page': editor.wide }"
+    :class="editor.wide ? 'wide-page' : 'home-page'"
     :title="editor.wide ? '넓게 쓰기' : '내 기록'"
   >
     <template #context
