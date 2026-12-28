@@ -96,4 +96,4 @@ F25에서 위 제한 및 모바일/동기화/전체 서버 저장, 공개 가입
 - **F01·F02** — [macOS 재현 결과와 Windows 대조 범위](plan.md#f01-환경-재현), [공통 규칙 D-095](../02-definition/requirements/domain-rules.md), [설계 D-096 및 현재 검증 조건](../02-definition/design/architecture.md#선행-검증과-상세-결정)을 확인한다. Windows 별도 실행 보고와 동일 SHA 재현 판정을 구분한다.
 - **F03** — [실행 절차와 OS별 기록](../../tooling/spikes/storage-key/README.md#verification-results)에 S01~03, S05, S06의 결과와 한계가 있다. [후속 Mac 검증](../../tooling/spikes/storage-key/verification/2026-12-16-macos-a48f452.md#s05-백업복원)에서 기존 Mac 송신본과 Windows 수신본의 해시가 일치했다. 역방향은 송신본 해시가 없어 미검증이다.
 - **F04** — [합성 흐름과 테마 시험](../02-definition/design/ui/design-lab/README.md) 및 [실기기 미검증 항목](../02-definition/design/ui/design-lab/README.md#f01과-s13)을 구분한다.
-- **F05~F07** — [초기화·저장·조회 계약 초안](features/f05-f07-local-diary/spec.md#초기화저장-계약)의 필요한 부분을 함께 확인하고 독립 구현을 병행한다. 팀 기준 SHA와 상대 개발자 검토는 확인 대기다. [공동 리뷰와 검증](features/f05-f07-local-diary/scenarios.md)에서 실제 통합 결과를 확인한다.
+- **F05~F07** — [첫 본문 기록의 네 명령](features/f05-f07-local-diary/spec.md#초기화저장-계약)을 기준으로 독립 구현을 병행한다. [첫 통합 검사](features/f05-f07-local-diary/scenarios.md#첫-통합-검사)에서 같은 제품 SHA의 실행 결과와 상호 검토 근거를 확인한다.

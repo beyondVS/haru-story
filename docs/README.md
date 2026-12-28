@@ -6,7 +6,7 @@
 
 [작업 방식](03-development/plan.md) → [Feature별 범위·의존성](03-development/backlog.md)에서 해당 ID를 찾아 관련 요구사항과 계약을 확인한다. 개별 진행 상태와 작업 간 차단 관계는 GitHub Issues, 검토와 통합은 PR에서 확인한다.
 
-**M2 첫 결과**는 [VS-01 인수 조건](02-definition/requirements/domain-rules.md#최초-로컬-일기-vertical-slice-인수-조건) 중 미가입 작성부터 재실행 후 재조회까지다. [F05 저장 설계와 F06·F07 공동 계약 초안](03-development/features/f05-f07-local-diary/spec.md) · [실패·복구 시나리오](03-development/features/f05-f07-local-diary/scenarios.md)
+**M2 첫 결과**는 [VS-01 인수 조건](02-definition/requirements/domain-rules.md#최초-로컬-일기-vertical-slice-인수-조건) 중 미가입 작성부터 재실행 후 재조회까지다. [A·B 작업 분담](03-development/features/f05-f07-local-diary/spec.md#개발자별-작업) · [F05~F07 첫 구현 인터페이스](03-development/features/f05-f07-local-diary/spec.md#초기화저장-계약) · [실패·복구 시나리오](03-development/features/f05-f07-local-diary/scenarios.md)
 
 | 찾을 내용 | 관리 위치 |
 | --- | --- |
