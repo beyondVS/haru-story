@@ -1,13 +1,21 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onMounted, onUnmounted } from 'vue'
 import { useVaultSession } from './application/useVaultSession'
 import type { Vault } from './application/vault'
 import StartupPage from './pages/shared/StartupPage.vue'
 import WelcomePage from './pages/shared/WelcomePage.vue'
 
 const props = defineProps<{ vault: Vault; preview: boolean }>()
-const { screen, initialize, enterHome } = useVaultSession(props.vault)
-onMounted(initialize)
+const { screen, initialize, enterHome, editor } = useVaultSession(props.vault)
+function warnUnsaved(event: BeforeUnloadEvent) {
+  if (editor.hasDraft || editor.composing) event.preventDefault()
+}
+
+onMounted(() => {
+  window.addEventListener('beforeunload', warnUnsaved)
+  void initialize()
+})
+onUnmounted(() => window.removeEventListener('beforeunload', warnUnsaved))
 </script>
 
 <template>
@@ -32,6 +40,7 @@ onMounted(initialize)
     <RouterView
       v-if="screen.page === 'home'"
       :list="screen.list"
+      :editor="editor"
       @retry="enterHome"
     />
     <WelcomePage v-else-if="screen.page === 'welcome'" @start="enterHome" />

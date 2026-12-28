@@ -1,5 +1,5 @@
 import { startupCodes, type DiaryRecord } from '../../application/vault'
-import { hasIdentity, isRecordId } from '../../domain/recordIdentity'
+import { hasIdentity, isRecordId, localDay } from '../../domain/recordIdentity'
 import type { Invoke } from '../tauri/vault'
 
 const example: DiaryRecord = {
@@ -17,6 +17,8 @@ export function createMockInvoke(scenario: string | null): Invoke {
     records.set(example.recordId, example)
   let firstOpen = true
   let firstList = true
+  let firstSave = true
+  let firstCheck = true
   let ready = false
   return async (...[command, args]) => {
     if (command === 'initialize_vault') {
@@ -36,7 +38,11 @@ export function createMockInvoke(scenario: string | null): Invoke {
     if (!ready) return { status: 'error', code: 'VAULT_NOT_READY' }
     switch (command) {
       case 'list_records':
-        if (firstList && scenario === 'list-error') {
+        if (
+          firstList &&
+          (scenario === 'list-error' ||
+            (scenario === 'refresh-error' && records.size))
+        ) {
           firstList = false
           return { status: 'error', code: 'RECORD_READ_FAILED' }
         }
@@ -53,6 +59,10 @@ export function createMockInvoke(scenario: string | null): Invoke {
           ),
         }
       case 'get_record': {
+        if (firstCheck && scenario === 'verify-error') {
+          firstCheck = false
+          return { status: 'error', code: 'RECORD_READ_FAILED' }
+        }
         if (!isRecordId(args.recordId))
           return { status: 'error', code: 'INVALID_RECORD' }
         const record = records.get(args.recordId)
@@ -62,22 +72,21 @@ export function createMockInvoke(scenario: string | null): Invoke {
       }
       case 'save_record': {
         const draft = args.request
-        const now = new Date()
-        const today = [
-          now.getFullYear(),
-          String(now.getMonth() + 1).padStart(2, '0'),
-          String(now.getDate()).padStart(2, '0'),
-        ].join('-')
         if (
           draft?.operation !== 'completeDraft' ||
           !hasIdentity(draft) ||
-          draft.recordDate > today ||
+          draft.recordDate > localDay() ||
           typeof draft.body !== 'string' ||
           !draft.body.trim()
         ) {
           return { status: 'error', code: 'INVALID_RECORD' }
         }
         const { recordId, recordDate, createdAt, body } = draft
+        const simulate = firstSave ? scenario : null
+        firstSave = false
+        if (simulate === 'save-error')
+          return { status: 'error', code: 'RECORD_WRITE_FAILED' }
+        if (simulate === 'lost-before-save') throw new Error('IPC unavailable')
         const existing = records.get(recordId)
         if (
           existing &&
@@ -95,6 +104,8 @@ export function createMockInvoke(scenario: string | null): Invoke {
             body,
             fileIds: [],
           })
+        if (simulate === 'lost-after-save' || simulate === 'verify-error')
+          throw new Error('IPC unavailable')
         return { status: 'saved', recordId }
       }
       default:

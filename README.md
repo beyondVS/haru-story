@@ -36,6 +36,17 @@ uv sync --project services/backend --locked
 
 브라우저 미리보기는 기본으로 첫 안내를 표시합니다. 주소 뒤에 `?mock=records`를 붙이면 합성 기록이 있는 홈으로 진입합니다. `?mock=KEY_MISSING` 등 [초기화 오류 코드](docs/03-development/features/f05-f07-local-diary/spec.md#f06-초기화-실패-안내), `?mock=offline`(IPC 단절), `?mock=list-error`(목록 오류)는 첫 호출만 실패하므로 재시도를 확인할 수 있습니다. 새로고침하면 합성 데이터가 초기화됩니다.
 
+홈에서 본문과 기록일을 입력한 뒤 **넓게 쓰기**와 **빠른 기록으로**를 오가도 같은 편집본을 유지합니다. **기록 완료**는 오늘 또는 과거 날짜의 본문을 저장합니다. 완료 전 편집본은 실행 중인 앱의 메모리에만 남습니다. **편집본 삭제**는 확인 후 현재 입력만 비웁니다.
+
+브라우저 미리보기에서 다음 주소로 첫 저장의 실패와 재시도를 확인할 수 있습니다.
+
+| 주소의 쿼리 | 확인할 동작 |
+| --- | --- |
+| `?mock=save-error` | 입력과 기록일을 유지하고 같은 ID로 저장을 다시 시도합니다. |
+| `?mock=lost-before-save` · `?mock=lost-after-save` | 응답이 끊기면 같은 ID를 조회하여 미저장과 완료를 구분합니다. |
+| `?mock=verify-error` | 저장 결과를 확인하지 못하면 입력을 잠그고 조회만 다시 시도합니다. |
+| `?mock=refresh-error` | 저장 성공 안내를 유지하고 목록만 다시 불러옵니다. |
+
 Tauri 실행과 제품 빌드는 실제 IPC를 사용합니다. F05 명령을 연결하지 않은 상태에서는 보관함 오류 안내가 표시됩니다. [공동 명세](docs/03-development/features/f05-f07-local-diary/spec.md#호출-및-응답-규격)와 [통합 검사](docs/03-development/features/f05-f07-local-diary/scenarios.md#첫-통합-검사)를 참고하세요.
 
 데스크톱 앱을 실행하려면 rustup과 OS별 선행 도구를 설치합니다. Windows는 MSVC C++ Build Tools와 WebView2, macOS는 Xcode Command Line Tools를 사용합니다. `dev:client:desktop`이 포트 1420에서 Vite를 시작하므로 별도로 실행한 `dev:client:desktop-front`는 먼저 종료합니다. [Tauri 개발 환경](https://v2.tauri.app/start/prerequisites/)
@@ -63,7 +74,7 @@ uv run --project services/backend --locked python -m pytest services/backend/tes
 
 `npm run check:local`은 대상별 린트·서식 검사, 두 Vue 앱의 타입 검사, 클라이언트와 백엔드 테스트, GraphQL 스키마 검사를 실행합니다.
 
-`npm run test:client:desktop-front`는 백엔드와 Tauri 없이 IPC 인자·응답, 초기화 상태 전이 및 Vue 화면 렌더링을 검사합니다.
+`npm run test:client:desktop-front`는 백엔드와 Tauri 없이 IPC 인자·응답, 초기화, 편집 전환, 완료·재시도 및 Vue 화면 렌더링을 검사합니다.
 
 | 검사 대상 | 린트 | 타입 검사 |
 | --- | --- | --- |

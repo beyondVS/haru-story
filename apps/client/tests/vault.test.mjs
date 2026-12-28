@@ -49,7 +49,7 @@ function setup(scenario) {
 }
 
 test('빈 보관함은 첫 안내를 거쳐 홈에 들어갈 때만 목록을 읽는다', async () => {
-  const { screen, initialize, enterHome, calls } = setup('empty')
+  const { screen, initialize, enterHome, calls, editor } = setup('empty')
   const opening = initialize()
   assert.equal(screen.value.page, 'opening')
   assert.match(await renderToString(h(Startup)), /role="status"/)
@@ -65,17 +65,19 @@ test('빈 보관함은 첫 안내를 거쳐 홈에 들어갈 때만 목록을 �
     list: { status: 'listed', records: [] },
   })
   assert.match(
-    await renderToString(h(Home, { list: screen.value.list })),
+    await renderToString(h(Home, { editor, list: screen.value.list })),
     /아직 완료한 기록이 없어요/,
   )
   assert.deepEqual(calls, [['initialize_vault'], ['list_records']])
 })
 
 test('기존 보관함은 홈을 열고 목록 실패 뒤 조회만 재시도한다', async () => {
-  const { screen, initialize, enterHome, calls } = setup('list-error')
+  const { screen, initialize, enterHome, calls, editor } = setup('list-error')
   await initialize()
   assert.equal(screen.value.page, 'home')
-  const error = await renderToString(h(Home, { list: screen.value.list }))
+  const error = await renderToString(
+    h(Home, { editor, list: screen.value.list }),
+  )
   assert.match(error, /role="alert"/)
   assert.doesNotMatch(error, /아직 완료한 기록/)
   await enterHome()
@@ -84,7 +86,9 @@ test('기존 보관함은 홈을 열고 목록 실패 뒤 조회만 재시도한
     ['list_records'],
     ['list_records'],
   ])
-  const home = await renderToString(h(Home, { list: screen.value.list }))
+  const home = await renderToString(
+    h(Home, { editor, list: screen.value.list }),
+  )
   assert.match(home, /시험용 일기 B/)
   assert.doesNotMatch(home, /두 번째 줄/)
 })
@@ -220,4 +224,216 @@ test('Mock은 허용되지 않는 기록일이나 식별자, 빈 본문을 완�
     })
   }
   assert.deepEqual(await vault.list(), { status: 'listed', records: [] })
+})
+
+async function startWriting(scenario = 'empty') {
+  const session = setup(scenario)
+  await session.initialize()
+  await session.enterHome()
+  return session
+}
+
+test('한글 조합 중에는 전환·완료를 막고 두 모드에서 같은 본문과 기록일을 유지한다', async () => {
+  const { editor, screen, calls } = await startWriting()
+  editor.recordDate = draft.recordDate
+  editor.body = '  첫 줄\n둘째 줄  '
+  editor.composing = true
+  editor.toggleWidth()
+  await editor.complete()
+  assert.equal(editor.wide, false)
+  assert.deepEqual(calls, [['initialize_vault'], ['list_records']])
+  editor.composing = false
+  editor.toggleWidth()
+  const wide = await renderToString(
+    h(Home, { editor, list: screen.value.list }),
+  )
+  assert.match(wide, /빠른 기록으로/)
+  assert.doesNotMatch(wide, /다시 읽기/)
+  assert.match(wide, /  첫 줄\n둘째 줄  /)
+  editor.toggleWidth()
+  assert.equal(editor.recordDate, draft.recordDate)
+  assert.equal(editor.body, '  첫 줄\n둘째 줄  ')
+  await editor.complete()
+  const request = calls[2][1].request
+  assert.equal(request.operation, 'completeDraft')
+  assert.equal(request.body, '  첫 줄\n둘째 줄  ')
+  assert.equal(request.recordDate, draft.recordDate)
+  assert.match(request.createdAt, /Z$/)
+  assert.match(
+    request.recordId,
+    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+  )
+  assert.equal(editor.phase, 'saved')
+  assert.equal(editor.hasDraft, false)
+  assert.equal(screen.value.list.records[0].preview, '  첫 줄')
+  editor.recordDate = draft.recordDate
+  editor.body = '다른 기록'
+  await editor.complete()
+  assert.equal(screen.value.list.records.length, 2)
+  assert.notEqual(calls[4][1].request.recordId, request.recordId)
+})
+
+test('빈 본문, 공백, 잘못된 날짜와 미래 기록일은 IPC 요청 전에 거절한다', async () => {
+  const { editor, calls } = await startWriting()
+  editor.body = '  \n '
+  await editor.complete()
+  assert.equal(editor.phase, 'empty')
+  editor.body = draft.body
+  for (const date of ['', '2026-02-30', '9999-01-01']) {
+    editor.recordDate = date
+    await editor.complete()
+    assert.equal(editor.phase, 'invalidDate')
+    assert.equal(editor.body, draft.body)
+  }
+  editor.discard()
+  assert.equal(editor.hasDraft, false)
+  assert.equal(editor.body, '')
+  assert.deepEqual(calls, [['initialize_vault'], ['list_records']])
+})
+
+test('쓰기 실패 후 본문·날짜·ID·작성 시각을 유지하고 재시도 성공 뒤에만 목록을 갱신한다', async () => {
+  const { editor, screen, calls } = await startWriting('save-error')
+  editor.recordDate = draft.recordDate
+  editor.body = draft.body
+  editor.toggleWidth()
+  await editor.complete()
+  assert.equal(editor.phase, 'failed')
+  assert.equal(editor.wide, true)
+  assert.equal(editor.body, draft.body)
+  assert.equal(editor.recordDate, draft.recordDate)
+  assert.equal(screen.value.list.records.length, 0)
+  assert.equal(calls.length, 3)
+  editor.toggleWidth()
+  await editor.complete()
+  assert.deepEqual(calls[2], calls[3])
+  assert.deepEqual(calls[4], ['list_records'])
+  assert.equal(editor.phase, 'saved')
+  assert.equal(screen.value.list.records.length, 1)
+})
+
+test('저장 중 재제출, 입력 교체, 모드 전환과 편집본 삭제를 막는다', async () => {
+  const pending = Promise.withResolvers()
+  const session = setup('empty')
+  let writes = 0
+  session.vault.save = async (request) => {
+    writes++
+    await pending.promise
+    return { status: 'saved', recordId: request.recordId }
+  }
+  await session.initialize()
+  await session.enterHome()
+  const { editor } = session
+  editor.body = draft.body
+  const first = editor.complete()
+  editor.body = '다른 입력'
+  editor.toggleWidth()
+  editor.discard()
+  await editor.complete()
+  assert.equal(editor.body, draft.body)
+  assert.equal(editor.wide, false)
+  assert.equal(editor.phase, 'saving')
+  assert.equal(writes, 1)
+  pending.resolve()
+  await first
+  assert.equal(editor.phase, 'saved')
+})
+
+test('응답 유실은 같은 ID를 조회하고 조회까지 실패하면 재전송 없이 조회만 반복한다', async () => {
+  for (const scenario of [
+    'lost-after-save',
+    'verify-error',
+    'lost-before-save',
+  ]) {
+    const { editor, screen, calls } = await startWriting(scenario)
+    editor.body = draft.body
+    await editor.complete()
+    const request = calls[2][1].request
+    assert.deepEqual(calls[3], ['get_record', { recordId: request.recordId }])
+    if (scenario === 'verify-error') {
+      assert.equal(editor.phase, 'unknown')
+      editor.body = '다른 입력'
+      editor.discard()
+      assert.equal(editor.body, draft.body)
+      await editor.complete()
+      assert.deepEqual(calls[4], calls[3])
+    }
+    if (scenario === 'lost-before-save') {
+      assert.equal(editor.phase, 'failed')
+      assert.equal(editor.body, draft.body)
+      await editor.complete()
+      assert.deepEqual(calls[4], calls[2])
+    }
+    assert.equal(editor.phase, 'saved')
+    assert.equal(screen.value.list.records.length, 1)
+    assert.equal(
+      calls.filter(([cmd]) => cmd === 'save_record').length,
+      scenario === 'lost-before-save' ? 2 : 1,
+    )
+  }
+})
+
+test('응답 ID 불일치 후 다른 본문이 확인되면 기존 기록을 덮지 않고 입력을 보존한다', async () => {
+  const { editor, vault, calls } = await startWriting()
+  let writes = 0
+  vault.save = async () => {
+    writes++
+    return { status: 'saved', recordId: 'other' }
+  }
+  vault.get = async (recordId) => ({
+    status: 'found',
+    record: { ...draft, recordId, fileIds: [] },
+  })
+  editor.body = '현재 입력'
+  await editor.complete()
+  assert.equal(editor.phase, 'conflict')
+  await editor.complete()
+  assert.equal(writes, 1)
+  assert.equal(editor.body, '현재 입력')
+  assert.equal(calls.length, 2)
+})
+
+test('완료 후 목록만 실패하면 완료 상태를 유지하고 목록만 재조회한다', async () => {
+  const { editor, screen, calls, enterHome } =
+    await startWriting('refresh-error')
+  editor.body = draft.body
+  await editor.complete()
+  assert.equal(editor.phase, 'saved')
+  assert.equal(screen.value.list.code, 'RECORD_READ_FAILED')
+  await enterHome()
+  assert.equal(editor.phase, 'saved')
+  assert.equal(screen.value.list.records.length, 1)
+  assert.deepEqual(
+    calls.map(([cmd]) => cmd),
+    [
+      'initialize_vault',
+      'list_records',
+      'save_record',
+      'list_records',
+      'list_records',
+    ],
+  )
+})
+
+test('저장 중 보관함이 닫히면 초안을 숨기고 같은 보관함이 다시 열린 뒤에만 재시도한다', async () => {
+  const { editor, screen, vault, initialize } = await startWriting()
+  const save = vault.save
+  const open = vault.initialize
+  vault.save = async () => ({ status: 'error', code: 'VAULT_NOT_READY' })
+  editor.body = draft.body
+  await editor.complete()
+  assert.deepEqual(screen.value, { page: 'blocked', code: 'VAULT_NOT_READY' })
+  vault.initialize = async () => ({
+    status: 'ready',
+    vaultId: 'different',
+    contentState: 'hasRecords',
+  })
+  await initialize()
+  assert.equal(screen.value.page, 'blocked')
+  vault.initialize = open
+  vault.save = save
+  await initialize()
+  assert.equal(screen.value.page, 'home')
+  assert.equal(editor.body, draft.body)
+  await editor.complete()
+  assert.equal(editor.phase, 'saved')
 })
