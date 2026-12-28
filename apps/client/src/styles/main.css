@@ -180,6 +180,9 @@ summary {
 .welcome button span {
   margin-left: var(--space-1);
 }
+.list-notice + .record-days {
+  margin-top: var(--space-2);
+}
 .record-days,
 .record-group,
 .records {

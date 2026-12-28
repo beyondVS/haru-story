@@ -58,7 +58,8 @@ export function useDiaryEditor(
   })
 
   function toggleWidth() {
-    if (!composing.value && !pending.value) wide.value = !wide.value
+    if (session.available() && !composing.value && !pending.value)
+      wide.value = !wide.value
   }
 
   function reset() {

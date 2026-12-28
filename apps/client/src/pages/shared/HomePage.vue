@@ -2,13 +2,13 @@
 import { computed, useTemplateRef, watch } from 'vue'
 import DiaryComposer from '../../components/DiaryComposer.vue'
 import type { DiaryEditor } from '../../application/useDiaryEditor'
-import type { RecordDetail } from '../../application/useVaultSession'
+import type { HomeList, RecordDetail } from '../../application/useVaultSession'
 import RecordReader from '../../components/RecordReader.vue'
-import type { ListResult, RecordPreview } from '../../application/vault'
+import type { RecordPreview } from '../../application/vault'
 import PageLayout from '../../components/PageLayout.vue'
 
 const props = defineProps<{
-  list: ListResult | null
+  list: HomeList | null
   editor: DiaryEditor
   detail: RecordDetail | null
 }>()
@@ -28,7 +28,7 @@ function retryList() {
 
 const groups = computed(() => {
   const dates = new Map<string, RecordPreview[]>()
-  if (props.list?.status === 'listed') {
+  if (props.list && props.list.status !== 'error') {
     for (const record of props.list.records) {
       const group = dates.get(record.recordDate)
       if (group) group.push(record)
@@ -91,8 +91,14 @@ watch(
     >
       <h2 id="history-heading" ref="historyHeading" tabindex="-1">다시 읽기</h2>
       <p v-if="!list" role="status">기록을 불러오고 있어요.</p>
-      <div v-else-if="list.status === 'error'" class="surface">
-        <p role="alert">완료한 기록을 불러오지 못했어요.</p>
+      <div v-else-if="list.status !== 'listed'" class="surface list-notice">
+        <p role="alert">
+          {{
+            list.status === 'incomplete'
+              ? '저장한 기록을 목록에서 확인하지 못했어요. 목록을 다시 불러와 주세요.'
+              : '완료한 기록을 불러오지 못했어요.'
+          }}
+        </p>
         <button
           type="button"
           class="primary"
@@ -102,7 +108,7 @@ watch(
           다시 불러오기
         </button>
       </div>
-      <div v-else-if="groups.size" class="record-days">
+      <div v-if="groups.size" class="record-days">
         <section
           v-for="[date, records] in groups"
           :key="date"
@@ -131,7 +137,7 @@ watch(
           </ul>
         </section>
       </div>
-      <div v-else class="surface empty">
+      <div v-else-if="list?.status === 'listed'" class="surface empty">
         <img src="../../assets/journal.svg?no-inline" alt="" width="100" />
         <div>
           <p>아직 완료한 기록이 없어요.</p>

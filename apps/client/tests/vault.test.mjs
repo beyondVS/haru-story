@@ -688,6 +688,111 @@ test('Tauri JS 호출로 새 화면 세션에서 키 복구 후 저장한 두 �
   assert.ok(!calls.some(([command]) => command === 'save_record'))
 })
 
+test('저장 직후 목록이 지연되면 넓게 쓰기를 막고 조회 실패와 재시도를 표시한다', async () => {
+  const session = await startWriting()
+  const { vault, editor } = session
+  const refreshing = Promise.withResolvers()
+  const response = Promise.withResolvers()
+  const list = vault.list
+  vault.list = () => {
+    refreshing.resolve()
+    return response.promise
+  }
+  editor.body = draft.body
+  const saving = editor.complete()
+  await refreshing.promise
+  const loading = await renderHome(session)
+  editor.toggleWidth()
+  response.resolve({ status: 'error', code: 'RECORD_READ_FAILED' })
+  await saving
+
+  assert.equal(editor.wide, false)
+  assert.match(loading, /<button[^>]*class="expand"[^>]*disabled/)
+  assert.equal(editor.phase, 'saved')
+  assert.match(await renderHome(session), /다시 불러오기/)
+  vault.list = list
+  await session.enterHome()
+  editor.toggleWidth()
+  assert.equal(editor.wide, true)
+})
+
+test('저장 ID가 없으면 빈 목록으로 안내하지 않고 일치하는 목록이 올 때까지 조회만 반복한다', async () => {
+  const session = await startWriting('refresh-missing')
+  const { editor, calls, vault } = session
+  editor.body = draft.body
+  await editor.complete()
+  const html = await renderHome(session)
+  assert.equal(editor.phase, 'saved')
+  assert.match(html, /기록을 저장했어요/)
+  assert.match(html, /목록에서 확인하지 못했어요/)
+  assert.match(html, /다시 불러오기/)
+  assert.doesNotMatch(html, /아직 완료한 기록/)
+  const list = vault.list
+  vault.list = async () => ({ status: 'listed', records: [] })
+  await session.enterHome()
+  assert.match(await renderHome(session), /다시 불러오기/)
+  vault.list = list
+  await session.enterHome()
+  const restored = await renderHome(session)
+  assert.match(restored, /시험용 일기 B/)
+  assert.doesNotMatch(restored, /다시 불러오기/)
+  assert.deepEqual(
+    calls.map(([command]) => command),
+    [
+      'initialize_vault',
+      'list_records',
+      'save_record',
+      'list_records',
+      'list_records',
+    ],
+  )
+})
+
+test('새 ID가 누락돼도 기존 기록을 읽을 수 있고 다음 입력을 지우지 않는다', async () => {
+  const session = await startWriting('records')
+  const { editor, vault, screen } = session
+  const initial = screen.value.list
+  const list = vault.list
+  vault.list = async () => initial
+  editor.body = '새로 완료한 기록'
+  await editor.complete()
+  const partial = await renderHome(session)
+  assert.match(partial, /목록에서 확인하지 못했어요/)
+  assert.match(partial, /시험용 일기 B/)
+  editor.body = '다음 초안'
+  await session.openRecord(draft.recordId)
+  assert.equal(session.detail.value.result.record.body, draft.body)
+  await session.closeDetail()
+  assert.match(await renderHome(session), /다시 불러오기/)
+  vault.list = list
+  await session.enterHome()
+  assert.equal(editor.body, '다음 초안')
+  assert.match(await renderHome(session), /새로 완료한 기록/)
+})
+
+test('저장 직후 보관함이 바뀌면 이전 성공 안내와 누락 ID를 넘기지 않는다', async () => {
+  for (const contentState of ['empty', 'hasRecords']) {
+    const session = await startWriting()
+    const { editor, vault, screen } = session
+    vault.list = async () => ({ status: 'error', code: 'VAULT_NOT_READY' })
+    editor.body = draft.body
+    await editor.complete()
+    assert.equal(screen.value.page, 'blocked')
+    vault.initialize = async () => ({
+      status: 'ready',
+      vaultId: 'another',
+      contentState,
+    })
+    vault.list = async () => ({ status: 'listed', records: [] })
+    await session.initialize()
+    await session.enterHome()
+    const html = await renderHome(session)
+    assert.equal(editor.phase, 'editing')
+    assert.match(html, /아직 완료한 기록/)
+    assert.doesNotMatch(html, /기록을 저장했어요|다시 불러오기|시험용 일기/)
+  }
+})
+
 test('본문과 유효한 첨부 참조가 모두 없으면 상세 조회 실패로 처리한다', async () => {
   const { recordId, recordDate, createdAt } = draft
   const read = (body, fileIds) =>
@@ -705,6 +810,28 @@ test('본문과 유효한 첨부 참조가 모두 없으면 상세 조회 실패
   }
   assert.equal((await read('', ['photo-1'])).status, 'found')
   assert.equal((await read(draft.body, [])).status, 'found')
+})
+
+test('같은 보관함을 다시 열 때 새 입력이 없어도 저장 ID가 확인될 때까지 목록을 대조한다', async () => {
+  const session = await startWriting()
+  const { vault, editor, screen, calls } = session
+  const list = vault.list
+  vault.list = async () => ({ status: 'error', code: 'VAULT_NOT_READY' })
+  editor.body = draft.body
+  await editor.complete()
+  assert.equal(screen.value.page, 'blocked')
+
+  vault.list = async () => ({ status: 'listed', records: [] })
+  await session.initialize()
+  assert.match(await renderHome(session), /목록에서 확인하지 못했어요/)
+  vault.list = list
+  await session.enterHome()
+  assert.equal(screen.value.list.status, 'listed')
+  assert.equal(
+    screen.value.list.records[0].recordId,
+    calls[2][1].request.recordId,
+  )
+  assert.equal(calls.filter(([cmd]) => cmd === 'save_record').length, 1)
 })
 
 test('저장 여부 확인 중 빈 상세가 오면 입력을 보호하고 재전송 없이 다시 조회한다', async () => {

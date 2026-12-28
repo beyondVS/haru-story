@@ -140,7 +140,7 @@ async function discard() {
       <button
         type="button"
         class="expand"
-        :disabled="editor.pending || composing"
+        :disabled="loading || editor.pending || composing"
         @click="toggleWidth"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">

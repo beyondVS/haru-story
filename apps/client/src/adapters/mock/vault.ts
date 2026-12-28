@@ -59,6 +59,10 @@ export function createMockInvoke(scenario: string | null): Invoke {
     if (!ready) return { status: 'error', code: 'VAULT_NOT_READY' }
     switch (command) {
       case 'list_records':
+        if (firstList && scenario === 'refresh-missing' && records.size) {
+          firstList = false
+          return { status: 'listed', records: [] }
+        }
         if (
           firstList &&
           (scenario === 'list-error' ||
