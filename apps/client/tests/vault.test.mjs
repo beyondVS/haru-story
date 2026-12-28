@@ -589,6 +589,7 @@ test('중복 ID와 여러 줄인 미리보기는 목록 조회 실패로 처리�
   for (const records of [
     [record, record],
     [{ ...record, preview: draft.body }],
+    [{ ...record, preview: '첫 줄\r두 번째 줄' }],
   ]) {
     const vault = createVault(async () => ({ status: 'listed', records }))
     assert.deepEqual(await vault.list(), {
@@ -685,4 +686,53 @@ test('Tauri JS 호출로 새 화면 세션에서 키 복구 후 저장한 두 �
     await reopened.closeDetail()
   }
   assert.ok(!calls.some(([command]) => command === 'save_record'))
+})
+
+test('본문과 유효한 첨부 참조가 모두 없으면 상세 조회 실패로 처리한다', async () => {
+  const { recordId, recordDate, createdAt } = draft
+  const read = (body, fileIds) =>
+    createVault(async () => ({
+      status: 'found',
+      record: { recordId, recordDate, createdAt, body, fileIds },
+    })).get(recordId)
+  for (const body of ['', ' \t\n']) {
+    for (const ids of [[], [''], ['  ']]) {
+      assert.deepEqual(await read(body, ids), {
+        status: 'error',
+        code: 'RECORD_READ_FAILED',
+      })
+    }
+  }
+  assert.equal((await read('', ['photo-1'])).status, 'found')
+  assert.equal((await read(draft.body, [])).status, 'found')
+})
+
+test('저장 여부 확인 중 빈 상세가 오면 입력을 보호하고 재전송 없이 다시 조회한다', async () => {
+  const commands = []
+  const storage = createMockInvoke('lost-after-save')
+  let malformed = true
+  const session = useVaultSession(
+    createVault(async (...args) => {
+      commands.push(args[0])
+      const response = await storage(...args)
+      if (args[0] === 'get_record' && malformed) {
+        malformed = false
+        return {
+          status: 'found',
+          record: { ...response.record, body: '   ', fileIds: [] },
+        }
+      }
+      return response
+    }),
+  )
+  await session.initialize()
+  await session.enterHome()
+  session.editor.body = draft.body
+  await session.editor.complete()
+  assert.equal(session.editor.phase, 'unknown')
+  assert.equal(session.editor.body, draft.body)
+  await session.editor.complete()
+  assert.equal(session.editor.phase, 'saved')
+  assert.equal(session.detail.value.result.record.body, draft.body)
+  assert.equal(commands.filter((cmd) => cmd === 'save_record').length, 1)
 })

@@ -25,7 +25,7 @@ function isPreview(value: unknown): value is RecordPreview {
     isObject(value) &&
     hasIdentity(value) &&
     typeof value.preview === 'string' &&
-    !value.preview.includes('\n')
+    !/[\r\n]/.test(value.preview)
   )
 }
 
@@ -35,7 +35,10 @@ function isRecord(value: unknown): value is DiaryRecord {
     hasIdentity(value) &&
     typeof value.body === 'string' &&
     Array.isArray(value.fileIds) &&
-    value.fileIds.every((id: unknown) => typeof id === 'string')
+    value.fileIds.every(
+      (id: unknown) => typeof id === 'string' && id.trim().length > 0,
+    ) &&
+    (value.body.trim().length > 0 || value.fileIds.length > 0)
   )
 }
 

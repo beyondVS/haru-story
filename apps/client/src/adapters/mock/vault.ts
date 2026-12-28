@@ -75,7 +75,7 @@ export function createMockInvoke(scenario: string | null): Invoke {
               recordId,
               recordDate,
               createdAt,
-              preview: body.split(/\r?\n/, 1)[0],
+              preview: body.split(/[\r\n]/, 1)[0],
             }),
           ),
         }
