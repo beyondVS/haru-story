@@ -1,47 +1,30 @@
-# Next.js Architecture & Development Rules (Next.js 특화 개발 규칙)
+# Next.js 개발 규칙
 
-Next.js (App Router, Fullstack/SSR) 기반 프로젝트에 적용되는 아키텍처 및 코딩 규칙입니다.
+아래 기준은 App Router에 적용합니다. Pages Router를 사용하는 경로는 해당 라우터의 규약을 따릅니다.
 
----
+## 서버와 클라이언트 경계
 
-## 🏛️ 1. App Router & 컴포넌트 경계 (Server vs. Client Components)
+- 서버에서 렌더링할 수 있는 부분은 서버 컴포넌트로 유지합니다.
+- 상태, 이벤트 처리, 브라우저 API가 필요하면 해당 기능을 포함하는 작은 경계에 `'use client'`를 선언합니다.
+  애니메이션이나 포인터 처리 때문에 페이지 전체를 클라이언트 컴포넌트로 전환하지 않습니다.
+- 서버에서 클라이언트 컴포넌트로 전달할 props는 직렬화 가능하고 공개해도 되는 값으로 제한합니다.
 
-- **서버 컴포넌트(RSC) 기본화**:
-  - `app/` 디렉터리 내의 모든 컴포넌트는 기본적으로 서버 컴포넌트로 작성하십시오.
-- **`'use client'` 최소화 및 말단 격리**:
-  - 이벤트 리스너(`onClick`), React Hook(`useState`, `useEffect`), 브라우저 전용 API가 필요한 최하단 인터랙티브 컴포넌트에만 서술적으로 `'use client'`를 선언하십시오.
-  - Page/Layout 컴포넌트 최상단에 `'use client'`를 무분별하게 선언하여 번들 크기를 키우지 마십시오.
-- **인터랙션/애니메이션 컴포넌트 말단 격리**:
-  - Motion 라이브러리, 애니메이션 훅, 스크롤/포인터 피직스가 포함된 유저 인터랙티브 요소는 서버 컴포넌트 트리를 오염시키지 않도록 독립된 최하단(Leaf) 컴포넌트로 정밀하게 분리하고 최상단에 `'use client'`를 선언하십시오.
+## 데이터 조회와 캐시
 
----
+- 서버에서 필요한 데이터는 가능하면 서버에서 직접 조회하고 독립적인 요청이 순차 대기하지 않도록 합니다.
+- 느린 조회가 다른 화면의 표시를 지연시키면 `loading.tsx`나 `Suspense`로 대기 범위를 분리합니다.
+- 캐시 여부는 설치된 Next.js 버전, 프로젝트 설정과 데이터의 최신성 요구를 확인해 결정합니다.
+  사용자별 응답이 공유 캐시를 통해 다른 사용자에게 노출되지 않도록 합니다.
+- 쓰기 성공 후 영향을 받는 캐시가 있으면 필요한 시점에 경로나 태그 단위로 갱신합니다.
+  캐시하지 않은 데이터에는 무효화 호출을 일괄 추가하지 않습니다.
 
-## 🌐 2. 데이터 페칭 및 렌더링 전략 (Data Fetching & Rendering)
+## Server Actions와 Route Handlers
 
-- **서버 단 데이터 페칭**:
-  - 가능하면 데이터 페칭은 서버 컴포넌트에서 직접 수행(`async/await`)하여 클라이언트 폭포수(Waterfall) 요청을 방지하십시오.
-- **캐싱 및 Revalidation 전략**:
-  - `fetch` 요청 시 캐싱 옵션(`cache: 'force-cache'`, `next: { revalidate: 60 }`)을 명확히 설정하고, CUD 실행 후에는 `revalidatePath()` 또는 `revalidateTag()`를 통해 캐시를 갱신하십시오.
-- **Streaming & Suspense**:
-  - 느린 비동기 데이터 페칭 구간은 `loading.tsx` 또는 `<Suspense>`로 감싸 선점형 스켈레톤 UI를 스트리밍 제공하십시오.
+- 클라이언트에서 받은 입력은 서버에서 다시 검증합니다.
+- 보호된 Server Action과 Route Handler는 각 진입점에서 사용자 인증과 대상별 권한을 확인한 뒤 작업을 수행합니다.
+  UI에서 버튼이나 경로를 숨기는 것만으로 접근을 제한하지 않습니다.
+- Route Handler와 Webhook은 소비자가 기대하는 상태 코드, 헤더와 본문 형식을 유지합니다.
 
----
+## 리소스
 
-## 🔒 3. Server Actions & API Routes
-
-- **Server Actions 안전성**:
-  - Server Actions 함수 내에서는 클라이언트 전달 입력값을 프로젝트가 채택한 schema validator로 재검증하십시오.
-  - 인증(Authentication) 및 권한(Authorization)을 Server Actions 내부 최상단에서 명시적으로 확인하십시오.
-- **API Routes (`app/api/`)**:
-  - 외부 Webhook이나 RESTful 엔드포인트를 구축할 때 활용하며, 표준 `NextResponse.json()` 응답 구조를 지키십시오.
-
----
-
-## 🚀 4. 라우팅, 이미지 & 폰트 최적화 (Routing & Performance)
-
-- **Standard Routing Conventions**:
-  - 동적 라우팅(`[id]`), 병렬 라우팅(`@slot`), 인터셉팅 라우팅(`(.)`) 규칙을 준수하고 라우터 이동 시 `<Link>` 컴포넌트를 우선 활용하십시오.
-- **Built-in Optimization Component**:
-  - 이미지 source·크기·loader·최적화 요구가 지원할 때 `next/image` (`<Image />`)를 사용해 CLS와 전송량을 줄입니다.
-    지원하지 않는 source나 요구사항에는 프로젝트에 맞는 대안을 사용합니다.
-  - 외부 폰트는 `next/font`를 통해 빌드 타임에 자체 호스팅 처리하십시오.
+- 이미지와 폰트는 소스, 로더, 빌드 환경이 지원하면 `next/image`와 `next/font`를 활용합니다.

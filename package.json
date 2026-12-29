@@ -13,7 +13,7 @@
   ],
   "scripts": {
     "dev:client:desktop": "npm run tauri --workspace=apps/client -- dev",
-    "dev:client:desktop-front": "npm run dev --workspace=apps/client",
+    "dev:client:desktop-front": "npm run dev --workspace=apps/client -- --mode mock",
     "dev:admin": "npm run dev --workspace=services/admin",
     "dev:backend": "uv run --project services/backend --locked python -m granian --interface asgi --host 127.0.0.1 --port 8000 haru_backend.app:app",
     "build:client:desktop-front": "npm run build --workspace=apps/client",
@@ -32,8 +32,9 @@
     "format:write:tooling": "uv run --project services/backend --locked ruff format --config services/backend/pyproject.toml tooling/export_graphql_schema.py",
     "format:check:tooling": "uv run --project services/backend --locked ruff format --check --config services/backend/pyproject.toml tooling/export_graphql_schema.py",
     "typecheck:client:desktop-front": "npm run typecheck --workspace=apps/client",
+    "test:client:desktop-front": "node --test apps/client/tests/*.test.mjs",
     "typecheck:admin": "npm run typecheck --workspace=services/admin",
-    "check:local": "npm run lint:client:desktop-front && npm run format:check:client:desktop-front && npm run typecheck:client:desktop-front && npm run lint:admin && npm run format:check:admin && npm run typecheck:admin && npm run lint:backend && npm run format:check:backend && npm run lint:tooling && npm run format:check:tooling && uv run --project services/backend --locked python -m pytest && npm run graphql:schema:check",
+    "check:local": "npm run lint:client:desktop-front && npm run format:check:client:desktop-front && npm run typecheck:client:desktop-front && npm run test:client:desktop-front && npm run lint:admin && npm run format:check:admin && npm run typecheck:admin && npm run lint:backend && npm run format:check:backend && npm run lint:tooling && npm run format:check:tooling && uv run --project services/backend --locked python -m pytest && npm run graphql:schema:check",
     "graphql:schema:export": "uv run --project services/backend --locked python tooling/export_graphql_schema.py",
     "graphql:schema:check": "npm run graphql:schema:export -- --check"
   },

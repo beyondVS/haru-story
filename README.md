@@ -27,18 +27,38 @@ npm ci
 uv sync --project services/backend --locked
 ```
 
-API에 연결하려면 먼저 백엔드를 실행하고, 확인할 앱을 별도 터미널에서 시작합니다.
+데스크톱 앱은 백엔드나 로그인 없이 로컬 보관함부터 확인합니다. 관리자 웹에서 API에 연결하려면 백엔드를 먼저 실행합니다.
 
 | 명령 | 접속 |
 | --- | --- |
 | `npm run dev:backend` | `http://127.0.0.1:8000/health`, `POST /graphql` |
-| `npm run dev:client:desktop-front` | `http://127.0.0.1:1420`에서 데스크톱 클라이언트의 Vue 화면 확인 |
+| `npm run dev:client:desktop-front` | `http://127.0.0.1:1420`에서 인메모리 Mock으로 Vue 화면 확인 |
 | `npm run dev:admin` | `http://127.0.0.1:5173` |
 | `npm run dev:client:desktop` | Tauri 데스크톱 창 |
 
+브라우저 미리보기는 기본으로 첫 안내를 표시합니다. 주소 뒤에 `?mock=records`를 붙이면 합성 기록이 있는 홈으로 진입합니다. `?mock=KEY_MISSING` 등 [초기화 오류 코드](docs/03-development/features/f05-f07-local-diary/spec.md#f06-초기화-실패-안내), `?mock=offline`(IPC 단절), `?mock=list-error`(목록 오류)는 첫 호출만 실패하므로 재시도를 확인할 수 있습니다. 새로고침하면 합성 데이터가 초기화됩니다.
+
+홈에서 본문과 기록일을 입력한 뒤 **넓게 쓰기**와 **빠른 기록으로**를 오가도 같은 편집본을 유지합니다. **기록 완료**는 오늘 또는 과거 날짜의 본문을 저장합니다. 완료 전 편집본은 실행 중인 앱의 메모리에만 남습니다. **편집본 삭제**는 확인 후 현재 입력만 비웁니다.
+
+**다시 읽기**는 완료한 기록을 기록일별로 묶습니다. 날짜와 각 날짜 안의 기록은 목록 응답에 처음 나온 순서를 따릅니다. 첫 줄이 비어도 **읽기**로 열 수 있습니다. 기록을 선택하거나 저장 후 목록에서 저장한 ID를 확인하면 해당 ID로 본문을 조회합니다. 목록을 불러오는 동안 편집 모드 전환은 잠시 비활성화됩니다. 방금 저장한 기록이 목록에 없으면 확인된 다른 기록은 계속 읽을 수 있고, **다시 불러오기**로 목록만 재조회합니다. **목록으로** 돌아오면 목록을 다시 읽고 선택한 기록에 초점을 돌려줍니다. 작성 중이던 입력도 유지됩니다.
+
+브라우저 미리보기에서 다음 주소로 저장과 조회 실패 시의 동작을 확인할 수 있습니다.
+
+| 주소의 쿼리 | 확인할 동작 |
+| --- | --- |
+| `?mock=save-error` | 입력과 기록일을 유지하고 같은 ID로 저장을 다시 시도합니다. |
+| `?mock=lost-before-save` · `?mock=lost-after-save` | 응답이 끊기면 같은 ID를 조회하여 미저장과 완료를 구분합니다. |
+| `?mock=verify-error` | 저장 결과를 확인하지 못하면 입력을 잠그고 조회만 다시 시도합니다. |
+| `?mock=refresh-error` | 저장 성공 안내를 유지하고 목록만 다시 불러옵니다. |
+| `?mock=refresh-missing` | 저장된 ID가 첫 목록에서 빠지면 누락 안내를 표시합니다. 다시 불러오면 저장 요청 없이 해당 기록이 나타납니다. |
+| `?mock=detail-error` | 첫 상세 조회에 실패합니다. 같은 기록의 본문만 다시 불러옵니다. |
+| `?mock=not-found` | 목록에 있던 기록을 찾을 수 없다고 안내합니다. 복귀하면 갱신된 목록을 표시합니다. |
+
+Tauri 실행과 제품 빌드는 실제 IPC를 사용합니다. F05 명령을 연결하지 않은 상태에서는 보관함 오류 안내가 표시됩니다. [공동 명세](docs/03-development/features/f05-f07-local-diary/spec.md#호출-및-응답-규격)와 [통합 검사](docs/03-development/features/f05-f07-local-diary/scenarios.md#첫-통합-검사)를 참고하세요.
+
 데스크톱 앱을 실행하려면 rustup과 OS별 선행 도구를 설치합니다. Windows는 MSVC C++ Build Tools와 WebView2, macOS는 Xcode Command Line Tools를 사용합니다. `dev:client:desktop`이 포트 1420에서 Vite를 시작하므로 별도로 실행한 `dev:client:desktop-front`는 먼저 종료합니다. [Tauri 개발 환경](https://v2.tauri.app/start/prerequisites/)
 
-두 Vite 개발 서버는 `/graphql`을 로컬 백엔드로 프록시합니다. 빌드한 데스크톱 앱의 기본 GraphQL URL은 `http://127.0.0.1:8000/graphql`입니다. 다른 API 호스트를 사용할 때는 Vite 빌드 환경의 `VITE_GRAPHQL_URL`에 URL을 지정하고 Tauri CSP의 `connect-src` 및 서버 CORS 정책을 확인합니다.
+두 Vite 개발 서버는 `/graphql`을 로컬 백엔드로 프록시합니다. 클라이언트의 GraphQL 모듈이 사용하는 기본 제품 URL은 `http://127.0.0.1:8000/graphql`입니다. 다른 API 호스트를 사용할 때는 Vite 빌드 환경의 `VITE_GRAPHQL_URL`에 URL을 지정하고 Tauri CSP의 `connect-src` 및 서버 CORS 정책을 확인합니다.
 
 > 위 `VITE_GRAPHQL_URL`은 프로젝트 초기 설정 때 만든 [임시 상태 조회 코드](apps/client/src/api/client.ts)에서 사용합니다. 이 코드는 새 기능에 적용하는 Rust 호출 규약에서 제외합니다.
 
@@ -61,7 +81,9 @@ uv run --project services/backend --locked python -m pytest services/backend/tes
 
 ## 로컬 검사와 서식
 
-`npm run check:local`은 대상별 린트·서식 검사, 두 Vue 앱의 타입 검사, 백엔드 테스트, GraphQL 스키마 검사를 실행합니다.
+`npm run check:local`은 대상별 린트·서식 검사, 두 Vue 앱의 타입 검사, 클라이언트와 백엔드 테스트, GraphQL 스키마 검사를 실행합니다.
+
+`npm run test:client:desktop-front`는 백엔드와 Tauri 없이 IPC 인자·응답, 초기화, 편집 전환, 완료·재시도 및 Vue 화면 렌더링을 검사합니다.
 
 | 검사 대상 | 린트 | 타입 검사 |
 | --- | --- | --- |
@@ -93,4 +115,4 @@ uv run --project services/backend --locked python -m pytest services/backend/tes
 
 ## GitHub Actions
 
-GitHub Actions의 **Checks**는 기본 브랜치에 워크플로가 반영된 뒤 **Actions → Checks → Run workflow**에서 수동으로 실행합니다. 프런트엔드와 백엔드의 린트·서식 검사, Vue 앱 빌드, 백엔드와 PostgreSQL 테스트, Windows 및 macOS의 Tauri 컴파일을 실행합니다. Tauri 검사에는 `apps/client/src-tauri/Cargo.lock`이 필요합니다.
+GitHub Actions의 **Checks**는 기본 브랜치에 워크플로가 반영된 뒤 **Actions → Checks → Run workflow**에서 수동으로 실행합니다. 프런트엔드와 백엔드의 린트·서식 검사, 클라이언트 테스트, Vue 앱 빌드, 백엔드와 PostgreSQL 테스트, Windows 및 macOS의 Tauri 컴파일을 실행합니다. Tauri 검사에는 `apps/client/src-tauri/Cargo.lock`이 필요합니다.

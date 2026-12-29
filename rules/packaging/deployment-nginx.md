@@ -1,44 +1,25 @@
-# Nginx Deployment & Proxy Rules (Nginx 리버스 프록시 및 서버 수칙)
+# Nginx 배포와 리버스 프록시
 
-Nginx를 Reverse Proxy, Web Server, TLS Termination 또는 ingress 계층으로 운영할 때 적용되는 아키텍처 및 보안 설정 지침입니다.
-CDN, API Gateway, 관리형 ingress 또는 PaaS가 이 책임을 제공하는 경우에는 해당 플랫폼의 공식 보안·운영 가이드를 우선합니다.
+Nginx가 직접 담당하는 기능에 적용합니다. CDN이나 관리형 게이트웨이가 맡은 기능은 해당 플랫폼의 운영 정책을 따릅니다.
 
----
+## 프록시 신뢰 경계
 
-## 🌐 1. 프록시 헤더 필수 설정 (Proxy Headers)
+- 클라이언트부터 백엔드까지 요청이 거치는 프록시와 TLS 종료 지점을 확인합니다.
+- 공개 요청의 `X-Forwarded-*` 값을 그대로 신뢰하지 않습니다.
+  신뢰할 수 있는 프록시에서 온 값만 사용하고 외부에서 주입한 값은 경계에서 제거하거나 다시 설정합니다.
+- 백엔드가 해석하는 호스트, 클라이언트 IP와 원래 요청 프로토콜이 실제 경로와 일치하는지 확인합니다.
+  특히 상위 프록시가 TLS를 종료하면 Nginx에 도착한 연결의 프로토콜과 원래 요청의 프로토콜이 다를 수 있습니다.
 
-- **신뢰 경계 내 클라이언트 식별 헤더**:
-  - Nginx가 신뢰하는 상위 프록시 또는 직접 연결된 클라이언트의 요청을 백엔드로 전달할 때, 애플리케이션의 proxy trust 설정과 일치하도록 아래 헤더를 구성하십시오.
-    공개 인터넷에서 전달된 임의의 `X-Forwarded-*` 헤더를 무조건 신뢰하지 마십시오:
-    ```nginx
-    proxy_set_header Host $http_host;
-    proxy_set_header X-Real-IP $remote_addr;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
-    ```
+## 요청 제한과 보안 헤더
 
----
+- 업로드 요구와 서비스 처리 한도에 맞게 요청 본문 크기를 제한합니다.
+- 오류 페이지와 응답 헤더에서 버전 노출을 막도록 `server_tokens off` 설정이나 상속 여부를 확인합니다.
+- 보안 헤더별로 적용을 담당하는 계층을 정하고 중복되거나 충돌하는 값을 피합니다.
+- 프레임 삽입과 콘텐츠 유형 해석에 대한 보호를 검토하고, CSP와 HSTS는 콘텐츠·TLS 정책과의 호환성을 확인합니다.
+  폐기된 `X-XSS-Protection`은 새 설정의 기본값으로 추가하지 않습니다.
 
-## 🔒 2. 보안 및 버퍼/타임아웃 최적화 (Security & Buffers)
+## 캐시와 압축
 
-- **서버 버전 정보 숨김**:
-  - 보안 취약점 노출을 막기 위해 `server_tokens off;` 옵션을 반드시 포함하십시오.
-- **클라이언트 바디 용량 제한 (`client_max_body_size`)**:
-  - 무제한 업로드로 인한 DoS 공격을 방지하기 위해 서비스에 알맞은 용량(예: `client_max_body_size 10M;`)을 지정하십시오.
-- **보안 헤더 주입**:
-  - 애플리케이션·CDN·Nginx 중 한 계층에서 일관된 보안 헤더 정책을 적용하십시오.
-  - `X-Frame-Options`와 `X-Content-Type-Options`는 검토하되, 폐기된 `X-XSS-Protection`은 새 설정의 기본값으로 추가하지 마십시오.
-  - CSP, HSTS 등은 서비스의 TLS·콘텐츠 정책과 호환성을 검증한 뒤 적용하십시오.
-
----
-
-## ⚡ 3. Static File Serving & Gzip/Brotli 압축
-
-- **정적 자원 캐싱 규칙**:
-  - Static 파일(`images`, `css`, `js`)에는 캐싱 정책과 `add_header Cache-Control "public, no-transform";`을 적용하십시오.
-  - 캐시 기간은 asset fingerprinting, CDN 및 invalidation 전략에 따라 정하며, 신규 프로젝트에서는 `expires 30d;`를 시작점 예시로 사용할 수 있습니다.
-  - 기존 운영 설정이 있으면 이를 우선합니다.
-- **Gzip/Brotli 압축 활성화**:
-  - 텍스트 기반 자원(`text/plain`, `text/css`, `application/json`, `application/javascript`)의 네트워크 전송량 절감을 위해 `gzip on;`을 활성화하십시오.
-  - 압축 최소 크기는 payload, CPU 및 플랫폼 설정에 따라 정하며, 신규 프로젝트에서는 `gzip_min_length 1000;`을 시작점 예시로 사용할 수 있습니다.
-  - 기존 운영 설정이 있으면 이를 우선합니다.
+- 공개 가능한 리소스에만 공유 캐시를 허용합니다. 사용자별 응답이 다른 사용자에게 재사용되지 않도록 합니다.
+- 캐시 기간은 파일명에 콘텐츠 해시를 사용하는지, 변경 시 캐시를 어떻게 무효화하는지에 따라 정합니다.
+- 압축은 콘텐츠 유형, 전송량, 처리 비용과 CDN의 압축 여부를 고려해 적용합니다.
