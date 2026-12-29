@@ -75,21 +75,13 @@ async function discard() {
 
 <template>
   <section
-    class="surface composer"
+    class="composer"
     :class="{ wide: editor.wide }"
     :aria-label="editor.wide ? '넓게 쓰기' : '빠른 기록'"
   >
     <div class="editor-heading">
-      <label for="diary-body">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path
-            d="m4 15 12-12a2 2 0 0 1 3 0l2 2a2 2 0 0 1 0 3L9 20l-6 1zM14 5l5 5"
-          />
-        </svg>
-        오늘 어떤 일이 있었나요?
-      </label>
-      <label class="record-day"
-        >기록일
+      <label class="record-day">
+        기록일
         <input
           ref="dateInput"
           v-model="recordDate"
@@ -101,33 +93,6 @@ async function discard() {
           @focus="editor.updateToday"
         />
       </label>
-    </div>
-    <textarea
-      id="diary-body"
-      ref="textInput"
-      v-model="body"
-      rows="3"
-      placeholder="하루의 한 장면을 남겨보세요."
-      :readonly="editor.locked || loading"
-      :aria-invalid="editor.phase === 'empty'"
-      aria-describedby="save-message"
-      @focus="editor.updateToday"
-      @compositionstart="composing = true"
-      @compositionend="composing = false"
-    />
-    <p
-      v-if="editor.phase in errors"
-      id="save-message"
-      ref="status"
-      role="alert"
-      tabindex="-1"
-    >
-      {{ messages[editor.phase] }}
-    </p>
-    <p v-else id="save-message" ref="status" role="status" tabindex="-1">
-      {{ messages[editor.phase] }}
-    </p>
-    <div class="actions">
       <button
         v-if="editor.hasDraft && editor.phase !== 'unknown'"
         type="button"
@@ -137,32 +102,69 @@ async function discard() {
       >
         편집본 삭제
       </button>
-      <button
-        type="button"
-        class="expand"
-        :disabled="loading || editor.pending || composing"
-        @click="toggleWidth"
-      >
+    </div>
+    <div class="editor-panel">
+      <label for="diary-body" class="prompt">
         <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path v-if="editor.wide" d="M20 12H4m7-7-7 7 7 7" />
-          <path v-else d="M14 4h6v6M20 4l-7 7M4 14v6h6m-6 0 7-7" />
+          <path
+            d="m4 15 12-12a2 2 0 0 1 3 0l2 2a2 2 0 0 1 0 3L9 20l-6 1zM14 5l5 5"
+          />
         </svg>
-        {{ editor.wide ? '빠른 기록으로' : '넓게 쓰기' }}
-      </button>
-      <button
-        v-if="editor.phase !== 'conflict'"
-        ref="saveButton"
-        type="button"
-        class="primary"
-        :disabled="loading || composing || editor.pending"
-        @click="complete"
+        오늘 어떤 일이 있었나요?
+      </label>
+      <textarea
+        id="diary-body"
+        ref="textInput"
+        v-model="body"
+        rows="2"
+        placeholder="하루의 한 장면을 남겨보세요."
+        :readonly="editor.locked || loading"
+        :aria-invalid="editor.phase === 'empty'"
+        aria-describedby="save-message"
+        @focus="editor.updateToday"
+        @compositionstart="composing = true"
+        @compositionend="composing = false"
+      />
+      <p
+        v-if="editor.phase in errors"
+        id="save-message"
+        ref="status"
+        role="alert"
+        tabindex="-1"
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="9" />
-          <path d="m8 12 3 3 5-6" />
-        </svg>
-        {{ label }}
-      </button>
+        {{ messages[editor.phase] }}
+      </p>
+      <p v-else id="save-message" ref="status" role="status" tabindex="-1">
+        {{ messages[editor.phase] }}
+      </p>
+      <div class="actions">
+        <button
+          type="button"
+          class="expand"
+          :disabled="loading || editor.pending || composing"
+          @click="toggleWidth"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path v-if="editor.wide" d="M20 12H4m7-7-7 7 7 7" />
+            <path v-else d="M14 4h6v6M20 4l-7 7M4 14v6h6m-6 0 7-7" />
+          </svg>
+          {{ editor.wide ? '빠른 기록으로' : '넓게 쓰기' }}
+        </button>
+        <button
+          v-if="editor.phase !== 'conflict'"
+          ref="saveButton"
+          type="button"
+          class="primary"
+          :disabled="loading || composing || editor.pending"
+          @click="complete"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="m8 12 3 3 5-6" />
+          </svg>
+          {{ label }}
+        </button>
+      </div>
     </div>
     <dialog
       ref="confirmDiscard"

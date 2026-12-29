@@ -43,6 +43,7 @@ onUnmounted(() => window.removeEventListener('beforeunload', warnUnsaved))
       </svg>
       하루의 이야기
     </strong>
+    <span v-if="screen.page === 'home'" class="current-area">내 기록</span>
     <small v-if="preview">미리보기 · 기기에 저장되지 않아요</small>
   </header>
   <main>

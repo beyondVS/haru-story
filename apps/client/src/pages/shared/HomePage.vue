@@ -4,6 +4,7 @@ import DiaryComposer from '../../components/DiaryComposer.vue'
 import type { DiaryEditor } from '../../application/useDiaryEditor'
 import type { HomeList, RecordDetail } from '../../application/useVaultSession'
 import RecordReader from '../../components/RecordReader.vue'
+import RecordDate from '../../components/RecordDate.vue'
 import type { RecordPreview } from '../../application/vault'
 import PageLayout from '../../components/PageLayout.vue'
 
@@ -74,15 +75,10 @@ watch(
   />
   <PageLayout
     v-else
-    layout="reading"
-    :class="editor.wide ? 'wide-page' : 'home-page'"
-    :title="editor.wide ? '넓게 쓰기' : '내 기록'"
+    :layout="editor.wide ? 'reading' : 'home'"
+    :class="{ 'wide-page': editor.wide }"
+    :title="editor.wide ? '일기 작성' : '홈'"
   >
-    <template #context
-      ><p class="context" aria-current="page">
-        홈{{ editor.wide ? ' / 일기 작성' : '' }}
-      </p></template
-    >
     <DiaryComposer ref="composer" :editor="editor" :loading="!list" />
     <section
       v-if="!editor.wide"
@@ -115,7 +111,7 @@ watch(
           class="record-group"
         >
           <h3>
-            <time :datetime="date">{{ date }}</time>
+            <RecordDate :date="date" />
           </h3>
           <ul class="records">
             <li v-for="(record, index) in records" :key="record.recordId">

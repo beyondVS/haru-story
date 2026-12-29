@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 110" preserveAspectRatio="none" fill="none" stroke-linecap="round">
+  <defs>
+    <g id="sprig" stroke="#ac965d" stroke-width="1.4">
+      <path d="M0 0Q8-48-31-73M-1-31Q16-52 36-56M-4-38Q-24-55-42-51"/>
+      <path fill="#c3cb84" d="M-15-58Q-20-73-37-78Q-36-65-15-58ZM-8-48Q-17-67-4-78Q2-61-8-48ZM-20-48Q-30-60-47-53Q-39-41-20-48ZM-1-23Q-10-39-24-37Q-24-26-1-23ZM17-46Q26-65 44-58Q38-46 17-46ZM9-41Q22-46 31-35Q18-32 9-41Z"/>
+    </g>
+    <g id="berries">
+      <path stroke="#c4a06d" stroke-width="1.4" d="M0 0Q1-27 17-50M6-30Q4-45 0-49M3-20L25-34M13-44L26-55"/>
+      <g fill="#f48262">
+        <circle cx="17" cy="-50" r="4"/><circle cy="-50" r="3.6"/>
+        <circle cx="25" cy="-34" r="3.8"/><circle cx="27" cy="-56" r="3.2"/>
+      </g>
+    </g>
+  </defs>
+  <use href="#sprig" transform="translate(71 97) rotate(-5) scale(.82)"/>
+  <use href="#berries" transform="translate(99 93) rotate(12)"/>
+  <use href="#berries" transform="translate(40 94) scale(-.66 .66)"/>
+  <use href="#sprig" transform="translate(1287 88) rotate(12)"/>
+  <use href="#berries" transform="translate(1246 93) scale(-.84 .84)"/>
+  <use href="#berries" transform="translate(1330 84) rotate(-6) scale(1.2)"/>
+  <use href="#sprig" transform="translate(1390 83) rotate(10) scale(.75)"/>
+  <use href="#sprig" transform="translate(1011 96) rotate(14) scale(.46)"/>
+  <use href="#berries" transform="translate(982 92) scale(-.52 .52)"/>
+  <path d="M0 83C88 111 122 66 225 88S401 96 471 86S617 103 725 96S824 71 957 90S1136 92 1260 86S1369 63 1440 86V110H0" fill="#fffefa" stroke="#bfbb82" stroke-width="1.25"/>
+</svg>

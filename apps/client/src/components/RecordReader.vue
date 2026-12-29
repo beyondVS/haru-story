@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, useTemplateRef } from 'vue'
 import PageLayout from './PageLayout.vue'
+import RecordDate from './RecordDate.vue'
 import type { RecordDetail } from '../application/useVaultSession'
 
 const props = defineProps<{ detail: RecordDetail }>()
@@ -16,17 +17,12 @@ function retry() {
 
 <template>
   <PageLayout ref="layout" layout="reading" title="기록 읽기">
-    <template #context>
-      <p class="context" aria-current="page">홈 / 다시 읽기</p>
-    </template>
     <p v-if="detail.afterSave" class="saved" role="status">
       기록을 저장했어요.
     </p>
-    <article v-if="result?.status === 'found'" class="surface record-body">
+    <article v-if="result?.status === 'found'" class="record-body">
       <h2>
-        <time :datetime="result.record.recordDate">{{
-          result.record.recordDate
-        }}</time>
+        <RecordDate :date="result.record.recordDate" />
       </h2>
       <p>{{ result.record.body }}</p>
     </article>
