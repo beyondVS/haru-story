@@ -1,157 +1,181 @@
 {
   "schema_version": 1,
-  "installed_version": "2.18.0",
+  "installed_version": "6.1.0",
   "hash_policy": {
     "text": "text-v1",
     "binary": "binary-v1"
   },
   "managed_block": {
-    "sha256": "03111112e89b7244287db143b4a0b00ecf4ecaa0d74efb5e3f9820cffa80d1e7"
+    "sha256": "18c31fb5f4cb31d30bf87bfb13870d53694b893ade84c628a224217246946143"
   },
   "managed_files": {
-    ".agents/agents/auditor.md": {
+    ".agents/skills/agent-rules-feedback/SKILL.md": {
       "type": "text",
-      "sha256": "707a632bd206a6e917e68a21fc299b697327d6dd1137c8519fe476786f4cc959"
+      "sha256": "a61b2a8db06c2d5df930a3cc730b21a69d7bf1dc0449a99bf0e1dfb9f84e1d79"
+    },
+    ".agents/skills/dependency-update-advisor/SKILL.md": {
+      "type": "text",
+      "sha256": "1a554abd4f4dffdcd4176b8a7178462f9232381883cd8aca1dbe55d183142444"
     },
     ".agents/skills/gitignore-generator/SKILL.md": {
       "type": "text",
-      "sha256": "482001112ede96dbe724c550dce31a57cb21305f8d564c6c76112d83822176f6"
-    },
-    ".agents/skills/gitignore-generator/scripts/gitignore.ps1": {
-      "type": "text",
-      "sha256": "14f46b06261d3efbafb1b70b3d77712b2004da80547732331cb27fce2a6ee4e3"
-    },
-    ".agents/skills/gitignore-generator/scripts/gitignore.sh": {
-      "type": "text",
-      "sha256": "c23de95a237f373956168c34d98382447fea0bdda25297eec3764b4ee539764e"
+      "sha256": "499e82fb24f2ac8f72555654146960ef1d2157a8bf22f2623f4cb6ca6abedc77"
     },
     ".agents/skills/plan-refiner/SKILL.md": {
       "type": "text",
-      "sha256": "202ed8bcdc3752f242b0230068b2306064cde965f0c0cdbe64e57c56a9147848"
+      "sha256": "a4e68506494a2006687619dfe337ac49f06ff37465ba6b17518b98c1af5ed78e"
     },
-    ".agents/skills/python-ecosystem-kb/SKILL.md": {
+    ".agents/skills/project-governance/SKILL.md": {
       "type": "text",
-      "sha256": "7d0f66fb24d4489400affd9e9c4a589d5811a01b7f77b8f3934715dea930c214"
-    },
-    ".agents/skills/python-ecosystem-kb/resources/wikidocs-14021.md": {
-      "type": "text",
-      "sha256": "2cfaed2524dcee88fae18ba7ede7d40dddac89887c8a0ff1d76b55404d426bea"
-    },
-    "guides/README.md": {
-      "type": "text",
-      "sha256": "4ada618f3a20492177ebab1ab184b0fe5ebb1da93090360df544ac9c90a6cc50"
-    },
-    "guides/prompt-context-engineering.md": {
-      "type": "text",
-      "sha256": "00aa49a550a3c89c1716e827ebfb6c437c94c298fc6987e6c34fd9d1507db1df"
+      "sha256": "5d1962f7d30fcc82bb92cefa4afb43f49cc2d2a1523dca0625514b9d3798bcd5"
     },
     "rules/architecture/ai-llm-rag.md": {
       "type": "text",
-      "sha256": "ec1efe87087b89661bfe2e8276d03c8a10e16cdcf5dae6747ab5d4d6507af12c"
+      "sha256": "12675027952101ff8b1c5abbd8d663b48e30ae82af39cd12811a41cb6f0e4a8f"
     },
     "rules/architecture/backend-api.md": {
       "type": "text",
-      "sha256": "0a66ec3c734229b808b47e0ff01b972d9bf9bd26dc27dc28d532ae6e8e3ac799"
+      "sha256": "83a3791cb5c14a2df0a2a5d45e7916720abd16ba5eed406c3bcf0e84b4a2502a"
+    },
+    "rules/architecture/cli.md": {
+      "type": "text",
+      "sha256": "045a268f9d35c5445cc5658161040432e74aeaf5b007d83c8dbcc706119c79e7"
     },
     "rules/architecture/database-orm.md": {
       "type": "text",
-      "sha256": "cb8da86b235ef4fdaf65c73fec64c70be23c0f2235de524582868b2a4ba3b754"
+      "sha256": "017224c57dc6a819d040e03b2369db970293357c2c1ab73d95fe1dbee81b79e1"
+    },
+    "rules/architecture/external-integration.md": {
+      "type": "text",
+      "sha256": "6de1f41eb14df7b65a1a1b14c7ad9ca2658a339251e57b7c15ef4a12382add54"
     },
     "rules/architecture/library-package.md": {
       "type": "text",
-      "sha256": "720fb60316d633926079516403e1d3997c095f45193ca102d62b93da2a221d01"
+      "sha256": "287d799ef3c161d3cfd4a0d307f84aa0cef2b55143e804e1fc9a38f660cf1898"
     },
     "rules/architecture/monorepo.md": {
       "type": "text",
-      "sha256": "70034fe98c0f95e9af07e08338d722e0bb4c64ed1aa77b896a14c9946eca3d5e"
-    },
-    "rules/architecture/recommended-external-skills.md": {
-      "type": "text",
-      "sha256": "7212cf78689972610adc840d1f9081c4344a6d034568f24c1cd42218cf278af1"
+      "sha256": "f4f18a5486f1029652f061ea78b08002f53e80c5ed3fe2d65f1d204c01519587"
     },
     "rules/architecture/web-frontend.md": {
       "type": "text",
-      "sha256": "99e12e35066b55dd039411407090f42ce553f2205ce30a919fd0db3ee278dbd3"
+      "sha256": "2fd4321475f0191216214c9317183e7286d4cf92035f884b80b0a03aa1da7eed"
     },
     "rules/frameworks/django.md": {
       "type": "text",
-      "sha256": "07b55ecde2c4c3f7d0d31261eace58b40b0b1a23fa08326c4127dc0db82e4e61"
+      "sha256": "03a4cc13a27d491a7be04bad5dd889d6b163a9c770e50619ab5aa1692ca47bd4"
     },
     "rules/frameworks/fastapi.md": {
       "type": "text",
-      "sha256": "e26d7e4f5c0b10c9bf0363f18459362c122a188b56a3c3b692aa449323bbb0a7"
+      "sha256": "45aaa114b8b0559f1589669338b70868fc45a2c319a0158ab6eaf0d9f76065ac"
     },
     "rules/frameworks/litestar.md": {
       "type": "text",
-      "sha256": "1ec3e0c98475d40e5d628a786410201cec0b41e2ec357ef072402c26643c171c"
+      "sha256": "dcc55f3b2f0bba04862d26e3d53e40b18d5d15c5b59950b13aa176d533c96fa9"
     },
     "rules/frameworks/next.md": {
       "type": "text",
-      "sha256": "05ea44b25b61399f4e221aaf14a3af88f0ba83ab81e376b7423fbdfacbc40302"
+      "sha256": "4eff0d8c4ef6bc904f834c52f64079f20b122c85d324ef70b2e972157a7f810a"
     },
     "rules/frameworks/nuxt.md": {
       "type": "text",
-      "sha256": "1dfe446f5d252724a948441fa4a8537d8e2388ff248c049f1737a26af795a727"
+      "sha256": "dc9064ffddb5350ca4666287938b4f1c98412407995795d45ea890e534fcb702"
     },
     "rules/frameworks/react.md": {
       "type": "text",
-      "sha256": "7a4d172068497ead8f4c481346dc6a4ae95ffa4febda413388f0fc49dbc3af64"
+      "sha256": "4f22dd25291a9e7b2312d09dcadfd2e770f618b7cdea36e1346c6f330567c6df"
     },
     "rules/frameworks/vue.md": {
       "type": "text",
-      "sha256": "b70a0f9dad79191eb193684a35769c1f3d2af6df2262abaee4b3099089e00758"
+      "sha256": "334df069c10fc91d7c77eb8a0713e8a0d29b655b7912c5df0ea277ba93b78a78"
+    },
+    "rules/guides/README.md": {
+      "type": "text",
+      "sha256": "ea3b717d77c7f8de524a07348357c33ed6aa99888efd1687244dc8867f02de1f"
+    },
+    "rules/guides/branching-strategies.md": {
+      "type": "text",
+      "sha256": "c652df5e185e921c47a4c7c748b3748bbcc993e98d08222775264152bc7ed8db"
+    },
+    "rules/guides/prompt-context-engineering.md": {
+      "type": "text",
+      "sha256": "eacd4bda9bcf6258bedbc40352078a8baee3aa410d7d1e0ff80d01ea2d39a9be"
+    },
+    "rules/packaging/ci-cd.md": {
+      "type": "text",
+      "sha256": "f79803f6f4286f4372eb8a928c35a7385b188a883efd7844c88311e40eac0b5d"
     },
     "rules/packaging/deployment-nginx.md": {
       "type": "text",
-      "sha256": "442cca9be053bfbe1fc33e4bcd51e6bfca26afc724e7d38a708df9785a799689"
+      "sha256": "1bbdb9dcfca782bc20d3e25ec97e3ac504efeb6e1e92264083a2c44710ccde03"
     },
     "rules/packaging/deployment-python-server.md": {
       "type": "text",
-      "sha256": "eea8b95e0a0908bbe53aaa2cec1876d0137e7e75cb23b9b980bcdff59f74afa7"
+      "sha256": "85c056553dd793ee1412c51b23da2d79526a0f1153baa15dd38dedc54c3572e0"
     },
     "rules/packaging/docker.md": {
       "type": "text",
-      "sha256": "83424d64897b038b06f62a8dc320855ef606c064aacfea59742878b71257d186"
+      "sha256": "48f502e90094fe4bd723c9cf8ad6a022cca5a0bcb9a7fa196e9cca83366c0e40"
     },
     "rules/packaging/package-npm.md": {
       "type": "text",
-      "sha256": "d0fa72ecc6dfdb63a6fd29a08a4f4bed295da7ca767c20457b2a320405941fd5"
+      "sha256": "d9c4349575ec0a3dcf8264b512dbf16f0647f1f81a1107163213ee9548df1c80"
     },
     "rules/packaging/package-python.md": {
       "type": "text",
-      "sha256": "16053150ede6691d3fe5d3fb192f2f55f508ba1e2c8d44906dffcf95b19abdaa"
+      "sha256": "fe687814fdc6e860fdda797122908061dd563fd7313ac3cb7c2df3ce01bb4ff3"
     },
     "rules/styles/cpp.md": {
       "type": "text",
-      "sha256": "f2fd8fd03c9edf823b58a253537a0e0bbbaceda1a5ee3d609e76e2640d31d409"
+      "sha256": "47579af4212d19ad92a2a88af9944d0557fe835a095ce49d35fcdbfb622e4815"
     },
     "rules/styles/csharp.md": {
       "type": "text",
-      "sha256": "e7c33b22c9be3b5c005694cb1b92d0afa1d516ed033599bf490a96a0b3665270"
+      "sha256": "9cd50843f2dbad7d603af4fa75446a5b1b7ac962d1e8db7af05e1728737315be"
     },
     "rules/styles/dart.md": {
       "type": "text",
-      "sha256": "09498f041c4c0b474487eb13c67e34ac4b78c0a17a8499e49be3f4ee551aa26a"
+      "sha256": "b36e266f1795b2cd849006ccf53548a0035b2407e4328663a19a1a15a89fa9d0"
     },
     "rules/styles/go.md": {
       "type": "text",
-      "sha256": "2accb0975ce97595e48f7a24defb042391f9e9ac765431bcf95804ddfcaf9751"
+      "sha256": "cd24c8306d478a866f8341084ca29578fc1832e9799e7cf550d593ee93197012"
     },
     "rules/styles/html-css.md": {
       "type": "text",
-      "sha256": "e7e0229048dab59eb6f34c84bc24a67d847313e95770cacbafd131eeaa2c825b"
+      "sha256": "b09f58cd832e27dd3177d8300ca5ab3593a3c33b3dd8985c0d79a910ddbba17d"
     },
     "rules/styles/javascript.md": {
       "type": "text",
-      "sha256": "248cff6614f0650dc7752b7145f6d93adb31c625e2000c492cbd9209850efcb4"
+      "sha256": "a6f5e26269d551b7acbfd36f28d2c413423276f27490e856629e3cb3a20943e0"
     },
     "rules/styles/python.md": {
       "type": "text",
-      "sha256": "fadeb2d9dc5615876e03ae922a61edf1e9959e1e4c2fa94719177ecb44e4c1f3"
+      "sha256": "feaf383c5a7a52ba39b8a65752fa520e0ed7025bcae43a884b59cd8c3710dc90"
     },
     "rules/styles/typescript.md": {
       "type": "text",
-      "sha256": "6604c3b6f979566469eabdba2cbc8f0dcab681c16e4d04032f62fa83974759f7"
+      "sha256": "0316ef54cfe9563e5b7ae5b7662e1fba973a0915e142c3fea9cc35204d50ebf3"
+    },
+    "rules/workflows/git.md": {
+      "type": "text",
+      "sha256": "3bffd144e88f8aec902fac52dad529957e2a3a29d97226bd62b6496279d799ce"
+    },
+    "rules/workflows/governance.md": {
+      "type": "text",
+      "sha256": "9fa6c0297510f0b2df023a3219c63bd53c16d96f2101d61e475037d0e20d081a"
+    },
+    "rules/workflows/independent-review.md": {
+      "type": "text",
+      "sha256": "eefe9ba2267a525d177524ace9a72644b5cf2ff56d2855418e683dab9c059351"
+    },
+    "rules/workflows/local-development.md": {
+      "type": "text",
+      "sha256": "d33d3690cdaae1b06ec80a7eafaf8fd1698a0bb848acefb7d86e4623113c3d43"
+    },
+    "rules/workflows/release.md": {
+      "type": "text",
+      "sha256": "266237dc070b7fbb36dbcfe5619487a59af05be0c3e9334410a76026e7de8ce3"
     }
   },
   "project_rules_guidance_added": true

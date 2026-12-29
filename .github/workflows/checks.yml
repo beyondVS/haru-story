@@ -19,6 +19,7 @@ jobs:
       - run: npm run lint:client:desktop-front
       - run: npm run format:check:client:desktop-front
       - run: npm run typecheck:client:desktop-front
+      - run: npm run test:client:desktop-front
       - run: npm run build:client:desktop-front
       - run: npm run lint:admin
       - run: npm run format:check:admin

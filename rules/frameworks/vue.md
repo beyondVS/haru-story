@@ -1,39 +1,20 @@
-# Vue.js 3 Architecture & Development Rules (Vue 3 특화 개발 규칙)
+# Vue 3 개발 규칙
 
-Vue 3 (Single Page Application, Composition API, Vite) 기반 프로젝트에 적용되는 아키텍처 및 코딩 규칙입니다.
+## 컴포넌트와 계약
 
----
+- 기존 프로젝트의 API 스타일과 언어를 따릅니다. 별도 기준이 없으면 Composition API와 `<script setup>`을 우선합니다.
+- TypeScript를 사용하면 공유 컴포넌트의 props와 emits 계약을 타입으로 표현합니다.
+- 반복되는 상태 로직은 필요할 때 composable로 추출하고 반환값의 반응성을 유지합니다.
 
-## 🏛️ 1. SFC 구조 및 Script Setup 표준 (Single File Component)
+## 반응성과 상태
 
-- **API 스타일 및 언어 사양 (Composition API vs Options API & JS/TS)**:
-  - 언어(JavaScript vs TypeScript) 및 API 스타일(Composition API 대 Options API)은 **프로젝트의 기존 컨벤션 및 규모**를 최우선으로 따르십시오.
-  - 신규 프로젝트나 가독성/타입 안전성이 요구되는 경우, Composition API와 `<script setup>` 문법(필요 시 TypeScript `lang="ts"`)을 우선적으로 권장합니다.
-- **SFC 태그 순서 정합성**:
-  - SFC 태그 순서는 formatter와 프로젝트 기존 컨벤션을 따르십시오.
-- **`scoped` 스타일 가이드**:
-  - 신규 프로젝트에 별도 컨벤션이 없을 때 컴포넌트 전용 스타일에 `<style scoped>`를 기본으로 고려하십시오.
+- 값 전체를 교체할 때는 `ref()`, 같은 객체의 속성을 갱신할 때는 `reactive()`를 고려합니다.
+- `reactive()` 객체의 원시값 속성을 구조 분해하면 이후 변경이 반영되지 않을 수 있습니다.
+  계속 추적해야 하면 객체를 통해 접근하거나 `toRef()` 또는 `toRefs()`를 사용합니다.
+- 파생 값은 `computed()`로 계산하고 getter에서 외부 상태 변경이나 네트워크 요청을 수행하지 않습니다.
+- 여러 화면이 공유하는 상태는 기존 Vuex·Pinia 계약을 보존합니다. 지역 상태까지 스토어로 옮기지 않습니다.
 
----
+## 목록 렌더링
 
-## 🔄 2. 반응성 시스템 및 상태 관리 (Reactivity & Pinia)
-
-- **`ref` 대 `reactive` 선택 기준**:
-  - 상태의 교체·중첩·재사용 요구와 프로젝트 컨벤션에 따라 `ref()` 또는 `reactive()`를 선택하십시오.
-  - Form 입력 데이터 묶음 등 구조화된 객체 상태 관리 시에 한해 `reactive()`를 적용하되, 분해 할당 시 반응성이 깨지지 않도록 주의하십시오.
-- **Pinia 전역 상태 관리**:
-  - 기존 Vuex/Pinia 계약과 호환성을 우선하고, 신규 전역 상태에는 필요 시 Pinia를 선택하십시오.
-  - Pinia를 채택한 경우에만 프로젝트 스타일에 맞는 Setup Store 등을 사용하십시오.
-- **Props & Emits 타입 선언**:
-  - TypeScript 프로젝트에서 공유 컴포넌트 계약을 검증해야 할 때 타입 기반 props/emits를 사용하십시오.
-
----
-
-## ⚡ 3. Composables & 성능 최적화 (Composables & Performance)
-
-- **Composable 함수 명명 규칙**:
-  - 여러 컴포넌트에서 재사용되는 로직·상태일 때 composable로 추출하고 반응성을 보존하십시오.
-- **`computed` 활용 및 Side-effect 금지**:
-  - 계산된 반응형 데이터는 `computed()`를 활용하고, `computed` getter 내부에서 외부 반응형 상태를 변경하는 Side-effect 코드를 금지하십시오.
-- **`v-for` Key 설정**:
-  - `v-for`에는 안정적 고유 ID를 사용하고, 정적·비재정렬 목록에 한해 index key를 허용하십시오.
+- `v-for`에는 항목을 식별하는 안정적인 키를 사용합니다.
+  삽입·삭제·정렬로 항목 위치가 달라질 수 있으면 인덱스를 키로 사용하지 않습니다.
