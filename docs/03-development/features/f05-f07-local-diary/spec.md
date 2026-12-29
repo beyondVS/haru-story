@@ -207,6 +207,7 @@ A는 DB 커밋과 저장 ID 재조회가 모두 확인된 경우에만 `saved`�
 
 2026-12-29 기준으로 A가 적용한 Q-06·Q-09의 내부 선택이다. 아래 기존 설계안 중 이 범위만 구현했다. 네 명령의 공동 계약과 복구 정책은 유지한다.
 
+- [데스크톱 빌드](../../../../apps/client/src-tauri/build.rs)는 D-050·NFR-12에 따라 Cargo의 대상 OS가 macOS 또는 Windows일 때만 허용한다. 다른 대상은 빌드 단계에서 중단한다. 새 보관함을 공개할 때 macOS는 `renamex_np(RENAME_EXCL)`, Windows는 `MoveFileW`를 사용한다. 공개 시점에 기존 디렉터리가 있으면 빈 디렉터리도 교체하지 않고 초기화 자료를 보존한다.
 - [명령 등록](../../../../apps/client/src-tauri/src/lib.rs)과 [입력 확인](../../../../apps/client/src-tauri/src/contract.rs)에서 기기 현지 날짜를 기준으로 미래 기록일과 공백뿐인 본문을 거부한다. 저장한 본문과 UTC 문자열은 그대로 반환한다. 재시도 시 초와 밀리초 표기가 같은 시점을 가리키면 일치로 본다. CSP의 `connect-src`에 Tauri IPC 주소만 추가했다.
 - [보관함](../../../../apps/client/src-tauri/src/vault.rs)은 `app_local_data_dir()` 아래 `vaults/.default.initializing`을 배타적으로 생성하고 DB를 닫았다가 같은 키로 다시 읽은 뒤 `vaults/default`로 공개한다. 필수 항목은 `diary.sqlite3`와 `files/`다. 키 생성 실패 시 이번 호출이 만든 빈 디렉터리만 정리한다. 이전 중단 흔적이나 보관함 없이 남은 키는 보존한다.
 - [OS 키](../../../../apps/client/src-tauri/src/keys.rs)는 앱 식별자와 보관함 ID로 구분한다. macOS 기본 Keychain 또는 Windows Credential Manager에 버전 바이트 1과 OS 난수로 만든 DB용·파일용 각 32바이트를 한 항목으로 둔다. DB 키만 16진수 문자열로 변환해 SQLCipher 4 키 API에 직접 전달한다. 관리 파일 키는 후속 증분용이다.

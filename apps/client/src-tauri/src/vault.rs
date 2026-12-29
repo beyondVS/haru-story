@@ -178,20 +178,58 @@ fn publish(stage: &Path, active: &Path) -> Result<(), Code> {
         .map_err(io_error)?;
     // SAFETY: NUL 종료 경로는 호출 동안 유효하다. 빈 기존 디렉터리도 교체하지 않는다.
     if unsafe { libc::renamex_np(from.as_ptr(), to.as_ptr(), libc::RENAME_EXCL) } != 0 {
-        return Err(io_error(io::Error::last_os_error()));
+        return Err(publish_error(active));
     }
     fs::File::open(active.parent().ok_or(Code::VaultIoFailed)?)
         .and_then(|f| f.sync_all())
         .map_err(io_error)
 }
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(target_os = "windows")]
 fn publish(stage: &Path, active: &Path) -> Result<(), Code> {
-    // Windows의 디렉터리 rename은 기존 디렉터리를 대체할 수 없다.
-    if exists(active, true)? {
-        return Err(Code::VaultIncomplete);
+    use std::os::windows::ffi::OsStrExt;
+    use windows_sys::Win32::Storage::FileSystem::MoveFileW;
+
+    let wide = |path: &Path| {
+        path.as_os_str()
+            .encode_wide()
+            .chain([0])
+            .collect::<Vec<_>>()
+    };
+    let from = wide(stage);
+    let to = wide(active);
+    // SAFETY: 두 경로는 호출 동안 유효한 NUL 종료 UTF-16 버퍼다.
+    // MoveFileW는 공개 시점에 대상이 이미 있으면 교체하지 않고 실패한다.
+    if unsafe { MoveFileW(from.as_ptr(), to.as_ptr()) } == 0 {
+        return Err(publish_error(active));
     }
-    fs::rename(stage, active).map_err(io_error)
+    Ok(())
+}
+
+fn publish_error(active: &Path) -> Code {
+    let error = io::Error::last_os_error();
+    if error.kind() == io::ErrorKind::AlreadyExists || active.symlink_metadata().is_ok() {
+        Code::VaultIncomplete
+    } else {
+        io_error(error)
+    }
+}
+
+#[test]
+fn publish_preserves_existing_directory_and_stage() {
+    let root = tempfile::tempdir().unwrap();
+    let stage = root.path().join(STAGING);
+    let active = root.path().join(ID);
+    fs::create_dir(&stage).unwrap();
+    fs::write(stage.join(DB), b"staged").unwrap();
+    fs::create_dir(&active).unwrap();
+
+    assert_eq!(publish(&stage, &active), Err(Code::VaultIncomplete));
+    assert!(active.read_dir().unwrap().next().is_none());
+    fs::write(active.join(DB), b"original").unwrap();
+    assert_eq!(publish(&stage, &active), Err(Code::VaultIncomplete));
+    assert_eq!(fs::read(active.join(DB)).unwrap(), b"original");
+    assert_eq!(fs::read(stage.join(DB)).unwrap(), b"staged");
 }
 
 fn encrypted(path: &Path, secret: &[u8], create: bool) -> Result<Connection, Code> {

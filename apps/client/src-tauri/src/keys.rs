@@ -65,7 +65,7 @@ mod platform {
     }
 }
 
-#[cfg(windows)]
+#[cfg(target_os = "windows")]
 mod platform {
     use super::*;
     use std::{ptr, slice};
@@ -144,15 +144,5 @@ mod platform {
             }
             Ok(())
         }
-    }
-}
-
-#[cfg(not(any(windows, target_os = "macos")))]
-impl KeyStore for SystemKeys {
-    fn read(&self) -> Result<Option<Vec<u8>>, Code> {
-        Err(Code::KeyStoreUnavailable)
-    }
-    fn write(&self, _: &[u8]) -> Result<(), Code> {
-        Err(Code::KeyStoreUnavailable)
     }
 }

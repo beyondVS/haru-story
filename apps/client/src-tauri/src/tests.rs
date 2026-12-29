@@ -91,7 +91,7 @@ impl Client {
                 cmd: cmd.into(),
                 callback: CallbackFn(0),
                 error: CallbackFn(1),
-                url: if cfg!(windows) {
+                url: if cfg!(target_os = "windows") {
                     "http://tauri.localhost"
                 } else {
                     "tauri://localhost"
@@ -484,7 +484,6 @@ fn restart_and_interrupted_writes_use_encrypted_storage() {
     assert_eq!(c.list()["records"].as_array().unwrap().len(), 2);
 }
 
-#[cfg(any(target_os = "macos", windows))]
 #[test]
 #[ignore = "실제 OS 보안 저장소에 실행별 시험 항목 생성 및 삭제"]
 fn system_key_restart() {

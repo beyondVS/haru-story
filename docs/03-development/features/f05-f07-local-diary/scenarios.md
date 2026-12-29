@@ -65,6 +65,14 @@
 
 ## 현재 검증 기록
 
+### 2026-12-29 개발자 A · 지원 OS 제한과 보관함 공개
+
+`10292de` 이후의 변경을 macOS arm64에서 확인했다.
+
+- `cargo check --locked --all-targets --target <대상>`에서 `x86_64-unknown-linux-gnu`와 `x86_64-unknown-freebsd` 모두 대상 OS와 지원 OS 안내를 출력하고 빌드를 중단했다.
+- macOS에서 `cargo fmt --check`, `cargo check --locked`, Clippy 경고 오류 처리, `cargo test --locked`(14건 통과, 2건 개별 실행 대상), `npm run build:client:desktop`이 통과했다. `publish_preserves_existing_directory_and_stage`는 빈 보관함과 기존 DB가 있는 보관함 모두 공개 충돌 시 교체되지 않고 임시 DB도 유지됨을 확인한다.
+- Windows MSVC 대상의 키 관리와 보관함 공개 코드 및 충돌 시험을 별도 구성에서 타입 검사했다. Windows 제품 전체 빌드와 실제 파일시스템에서의 충돌 시험은 남아 있다.
+
 ### 2026-12-29 개발자 A · 첫 본문 저장
 
 기준은 `feature/m2-vs01-local-storage`의 `7559c39` 위 미커밋 변경이다. macOS 26.6.2 arm64, Cargo 1.100.1, Tauri 2.12.7, SQLCipher 4.20.0, Node 24.23.0, npm 11.21.3에서 확인했다. [제품 구현](spec.md#첫-본문-구현)과 [저장 테스트](../../../../apps/client/src-tauri/src/tests.rs)를 사용했다.
