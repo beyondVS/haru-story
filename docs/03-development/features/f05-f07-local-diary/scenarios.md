@@ -65,6 +65,24 @@
 
 ## 현재 검증 기록
 
+### 2026-12-29 개발자 A · 첫 본문 저장
+
+기준은 `feature/m2-vs01-local-storage`의 `7559c39` 위 미커밋 변경이다. macOS 26.6.2 arm64, Cargo 1.100.1, Tauri 2.12.7, SQLCipher 4.20.0, Node 24.23.0, npm 11.21.3에서 확인했다. [제품 구현](spec.md#첫-본문-구현)과 [저장 테스트](../../../../apps/client/src-tauri/src/tests.rs)를 사용했다.
+
+| 범위 | 실행 및 관찰 |
+| --- | --- |
+| Rust 품질 | `apps/client/src-tauri/`에서 `cargo fmt --check`, `cargo check --locked`, `cargo clippy --locked --all-targets -- -D warnings`, `cargo test --locked` 통과. 기본 13건 통과. 개별 실행 대상 2건 중 자식 프로세스는 부모 시험이 실행하며 실제 OS 키 검사는 별도로 분리했다. |
+| F05-01·06 본문 | Tauri 테스트 런타임에서 앱 로컬 경로를 임시 폴더로 지정했다. OS 키는 대역, 네 명령과 SQLCipher는 제품 코드를 사용했다. 새 프로세스에서 한글·줄바꿈·첫 줄·ID·기록일·작성 시각 일치, 동일 요청 한 건, 같은 날짜 다른 ID 두 건을 확인했다. 커밋 전 강제 종료는 신규 ID 부재, 커밋 후 응답 전 종료는 같은 ID와 본문 재조회로 확인했다. |
+| F05-02·07·08·09 본문 | 키 누락·거부·오키, DB·관리 디렉터리 누락, 중단 흔적, 암호문 변조와 미지원 스키마에서 기존 자료를 교체하지 않았다. 키 저장 직전·직후 프로세스 종료 시 남은 초기화 자료를 보존했다. 스키마 버전 쓰기 실패 시 테이블과 제품 식별값이 함께 롤백됐다. DB·롤백 저널에서 합성 본문·메타데이터 평문이 검출되지 않았다. 별도로 macOS 기본 `sqlite3 -readonly`가 암호화 DB 읽기를 거부했고 새 제품 시험 프로세스는 같은 기록을 읽었다. |
+| 쓰기와 조회 실패 | INSERT 및 COMMIT을 각각 실패시켜 롤백과 동일 ID 재시도를 확인했다. 커밋 후 SELECT만 차단하면 `SAVE_OUTCOME_UNKNOWN`, 차단 해제 후 원문이 유지됐다. 목록·상세 읽기 실패는 정상 빈 결과와 구별했다. |
+| S03 · macOS Keychain | **통과.** 사용자 제공 터미널 로그에서 `cargo test --locked --manifest-path apps/client/src-tauri/Cargo.toml --lib -- tests::system_key_restart --exact --ignored`의 자식·부모 프로세스가 모두 성공했다. 자식이 실행별 시험 키를 기본 Keychain에 만들고 임시 보관함에 합성 일기를 저장했다. 자식 종료 후 부모가 같은 키로 SQLCipher DB를 다시 열어 `hasRecords`와 ID·본문·기록일·최초 작성 시각의 일치를 확인하고 시험 키 정리 후 부재를 확인했다. 앞선 제한 환경에서는 키 생성이 인증 오류 `-60008`로 실패했다. |
+| 제품 빌드·기동 | 루트에서 `npm run build:client:desktop` 통과. arm64 실행 파일에 SQLCipher 키 API가 링크됐다. 기존 앱 식별자의 `.app` 접미사 경고가 있다. 제한 환경에서는 직접 기동 후 macOS 서비스 연결 오류가 관찰됐고 별도 시험 앱의 WebView 응답이 없었다. 개발 서버의 포트 1420 열기도 거부됐다(`EPERM`). |
+| macOS 개발 앱 실행 | 사용자 제공 터미널 로그에서 Node 24로 `npm run dev:client:desktop` 실행 시 Vite 8.3.8이 1420 포트에서 준비되고 `target/debug/haru-story`가 실행됐다. 기존 홈의 GraphQL 서버 상태 조회는 `127.0.0.1:8000` 연결 거부(`ECONNREFUSED`)로 실패했다. 이 조회는 로컬 보관함을 호출하지 않는다. 창 표시와 실제 WebView 저장·조회는 이 로그만으로 확인할 수 없다. |
+
+Windows Credential Manager 연동과 양 OS 동일 제품 SHA의 기본 앱 데이터 경로·실제 WebView·B의 Vue 화면을 통한 공동 검증은 남아 있다. 보관함 공개 직전·직후의 강제 종료, 전원 손실, S07 관리 파일, REC-03 자동 저장·복구와 기존 기록 수정 인수는 이번 결과에 포함하지 않는다.
+
+### F05 초안 당시 기록
+
 아래는 F05 초안 작성 시점의 관찰과 대기 사유다. 후속 Spike는 [OS별 기록](../../../../tooling/spikes/storage-key/README.md#verification-results)에 있다. 현재 착수·완료 구분은 [공동 계약의 적용 조건](spec.md#범위와-착수-근거)을 따른다.
 
 | 항목 | 환경·근거 | 결과 |
