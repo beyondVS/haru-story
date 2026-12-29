@@ -32,6 +32,14 @@ impl Vault {
         }
     }
 
+    #[cfg(test)]
+    pub(super) fn close_for_test(&self) {
+        self.connection
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .take();
+    }
+
     pub fn initialize(&self, root: impl FnOnce() -> Result<PathBuf, Code>) -> Result<Reply, Code> {
         let mut session = self.connection.lock().map_err(|_| Code::VaultIoFailed)?;
         let db = match session.take() {

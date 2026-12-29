@@ -5,4 +5,11 @@ fn main() {
         panic!("Unsupported target OS '{os}'. Haru Story supports only macOS and Windows.");
     }
     tauri_build::build();
+    if os == "windows" && std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc") {
+        // Tauri는 resource.lib를 바이너리에만 연결한다. lib 테스트에서도 찾을 수 있게 한다.
+        println!(
+            "cargo:rustc-link-search=native={}",
+            std::env::var("OUT_DIR").unwrap()
+        );
+    }
 }

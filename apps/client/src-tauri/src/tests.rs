@@ -15,6 +15,11 @@ use tauri::{
 };
 use tempfile::TempDir;
 
+// Tauri의 TaskDialogIndirect를 로드하려면 테스트 실행 파일에도 Common Controls v6 매니페스트가 필요하다.
+#[cfg(all(target_os = "windows", target_env = "msvc"))]
+#[link(name = "resource")]
+unsafe extern "C" {}
+
 const A: &str = "d9ed85fb-9307-4a2f-bd64-407850ade97a";
 const B: &str = "d9ed85fb-9307-4a2f-bd64-407850ade97b";
 const BODY: &str = "  합성 일기 & '따옴표' 📝\r\n다음 줄\n ";
@@ -62,6 +67,13 @@ fn failure(code: &str) -> Value {
 struct Client {
     _app: tauri::App<MockRuntime>,
     webview: WebviewWindow<MockRuntime>,
+}
+
+impl Drop for Client {
+    fn drop(&mut self) {
+        // MockRuntime에 앱 상태가 남아도 Windows에서 DB 이동과 임시 폴더 정리가 가능해야 한다.
+        self.webview.state::<Vault>().close_for_test();
+    }
 }
 
 impl Client {
@@ -272,6 +284,38 @@ fn incomplete_or_missing_files_are_never_recreated() {
         assert_eq!(c.initialize(), ready("hasRecords"));
         assert_eq!(c.get(A), detail(A));
     }
+}
+
+#[cfg(target_os = "windows")]
+#[test]
+fn locked_database_preserves_records_and_allows_retry() {
+    use std::os::windows::fs::OpenOptionsExt;
+
+    let root = tempfile::Builder::new()
+        .prefix("하루 이야기 ")
+        .tempdir()
+        .unwrap();
+    assert!(child(root.path(), "create").success());
+    let db = root.path().join("data/vaults/default/diary.sqlite3");
+    let before = fs::read(&db).unwrap();
+    let key = TestKeys(root.path().join("test-key"));
+    let original_key = key.read().unwrap().unwrap();
+
+    // 다른 프로세스가 공유를 허용하지 않은 파일을 열어 둔 상태를 재현한다.
+    let held = fs::OpenOptions::new()
+        .read(true)
+        .share_mode(0)
+        .open(&db)
+        .unwrap();
+    let c = Client::isolated(root.path());
+    assert_eq!(c.initialize(), failure("VAULT_IO_FAILED"));
+    assert_eq!(c.get(A), failure("VAULT_NOT_READY"));
+    drop(held);
+
+    assert!(fs::read(&db).unwrap() == before);
+    assert!(key.read().unwrap() == Some(original_key));
+    assert_eq!(c.initialize(), ready("hasRecords"));
+    assert_eq!(c.get(A), detail(A));
 }
 
 struct Blocked(Code);
