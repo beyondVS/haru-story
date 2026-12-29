@@ -1,6 +1,8 @@
 # 하루의 이야기 — M1/F02 공통 아키텍처
 
-**상태: 설계 승인 완료(D-096).** 기준 커밋은 `e7eeb3b69cbab596b63f7e2485b51151a7ae01aa`다. [MVP-BL-001](../requirements/requirements.md), [D-093~D-096](../../03-development/decisions.md#결정-기록), [DR-01~DR-16과 VS-01](../requirements/domain-rules.md)을 적용한다. 구현·Spike 통과·M1 완료는 각각 검증 증거로 판정한다.
+**최초 설계 승인 D-096 · [데스크톱 서버 API 호출 개정 D-098](#데스크톱-서버-api-호출-개정-2)**
+
+최초 설계의 기준 커밋은 `e7eeb3b69cbab596b63f7e2485b51151a7ae01aa`다. [MVP-BL-001](../requirements/requirements.md), [D-093~D-096](../../03-development/decisions.md#결정-기록), [DR-01~DR-16과 VS-01](../requirements/domain-rules.md)을 적용한다. 구현·Spike 통과·M1 완료는 각각 검증 증거로 판정한다.
 
 주요 구조 변경은 해당 항목에 이전 결정·사유를 남기고 [승인 개정 방법](../requirements/requirements.md#현행-집계와-개정-방법)에 따라 적용 전문과 근거를 추가한다. 가역적인 내부 변경은 Git에서 확인한다. 검증 시점은 [D-097](../../03-development/decisions.md#d-097-개발-운영-변경)을 적용한다.
 
@@ -8,7 +10,7 @@
 
 | 영역 | 기준 커밋의 관찰 | 설계 적용 |
 | --- | --- | --- |
-| 데스크톱 | `apps/client/src/main.ts`가 Vue·Pinia·라우터를 초기화한다. `apps/client/src/pages/shared/HomePage.vue`는 마운트 시 GraphQL 상태를 확인한다. | 로컬 초기화 결과로 홈 진입을 판정한다. 연결 진단은 네트워크 기능에서 사용한다. 루트 README가 정한 `src/domain`, `src/application`, `src/adapters/tauri` 배치를 활용한다. |
+| [데스크톱](#데스크톱-서버-api-호출-개정-2) | `apps/client/src/main.ts`가 Vue·Pinia·라우터를 초기화한다. `apps/client/src/pages/shared/HomePage.vue`는 마운트 시 GraphQL 상태를 확인한다. | 로컬 초기화 결과로 홈 진입을 판정한다. 연결 진단은 네트워크 기능에서 사용한다. 루트 README가 정한 `src/domain`, `src/application`, `src/adapters/tauri` 배치를 활용한다. |
 | Tauri | `apps/client/src-tauri/src/main.rs`가 `lib.rs`를 호출한다. Builder에 저장 명령이 없으며 `tauri.conf.json`과 `capabilities/default.json`에 창·CSP·기본 권한이 있다. | Rust에 보관함·키·저장 I/O 책임을 둔다. 명령 입력·출력과 필요한 권한은 F05~F07 상세 설계에서 정한다. |
 | API | `services/backend/src/haru_backend/app.py`가 Litestar 상태 경로와 Strawberry GraphQL을 제공한다. DB 플러그인과 `infra/local`의 PostgreSQL 설정이 있다. | 기존 API/domain/application/infrastructure 배치를 활용해 인증, 작업 접수·조회와 외부 어댑터를 연결한다. 작업 큐·워커는 F16에서 상세화한다. |
 | 관리자 | `services/admin/src/main.ts`가 Vue 앱을 시작하고 `App.vue`가 같은 호스트의 `/graphql` 연결 상태를 표시한다. | 별도 관리자 인증 진입점을 추가하며 관리 권한의 판정은 서버가 담당한다. |
@@ -16,12 +18,24 @@
 
 ## 공통 시스템 경계
 
+### 데스크톱 서버 API 호출 개정 2
+
+2026-12-29 승인 · [D-098](../../03-development/decisions.md#결정-기록). 최초 설계(D-096)에서는 데스크톱 내부에서 서버 API를 호출할 계층을 지정하지 않았다. 이 개정은 데스크톱 내부의 호출 경로를 확정하며 기존 WebView 직접 호출 사례보다 우선한다.
+
+- `apps/client`의 모든 서버 API 호출은 Rust(`src-tauri`)에서만 수행한다. 연결 상태 확인, 인증, AI 작업 제출·조회·취소, 파일 송수신과 기기 저장 확인에도 적용한다.
+- Vue/TypeScript는 `src/adapters/tauri`를 통해 업무 단위의 Tauri 명령을 호출한다. Rust가 HTTP 요청과 GraphQL 연산을 구성하고 응답을 처리한다. Vue/TypeScript에서 서버에 직접 요청하거나 임의 URL·쿼리를 전달해 Rust를 범용 프록시로 사용하지 않는다.
+- 관리자 웹(`services/admin`)은 브라우저에서 서버 API를 직접 호출한다. 서버의 인증·인가와 작업 소유권 검사는 그대로 유지한다.
+
+F11 인증, F15~F16 전송 승인과 작업 처리, F18 결과 저장, F24 선택 분석 등에서 기존 제품 인수 기준을 유지한다. API 연동을 검토할 때는 Vue에서 시작한 요청이 Tauri 명령을 거쳐 Rust에서 전송되는지 확인한다. 기존 `fetchServiceStatus`도 전환 대상이다.
+
+### 구성요소별 책임
+
 ```mermaid
 flowchart TB
-    D["데스크톱"] --> R["Rust 저장 계층"]
+    D["데스크톱 Vue·TypeScript"] -->|Tauri IPC| R["Rust"]
     R --> L["SQLite·관리 파일"]
     R --> K["OS 보안 저장소"]
-    D --> A["API 서버"]
+    R --> A["API 서버"]
     M["관리자 웹"] --> A
     A --> P["PostgreSQL"]
     A --> Q["작업 큐"]
@@ -33,7 +47,7 @@ flowchart TB
 | 구성요소 | 책임·소유 데이터 | 입출력과 실패 판정 |
 | --- | --- | --- |
 | 데스크톱 | 활성 보관함, 편집 상태, 선택 자료 및 전송 승인, AI 결과 수신·기기 저장을 조정한다. | 로컬 성공은 Rust의 영속 저장 응답을 따른다. 네트워크·AI 인증 실패는 AI 경로에 표시하며 로컬 기록은 계속 이용한다. |
-| Rust·SQLite·관리 파일 | SQLite는 기록·초안·태그·스타일·이야기 Markdown·전체 버전과 관리 파일 참조를 소유한다. 사진과 생성 이미지는 별도 암호화 파일이다. Rust가 보관함 접근·키·파일·DB 작업을 수행한다. | 영속본과 유효한 참조를 다시 읽을 수 있는 상태에서 성공한다. 실패 시 마지막 정상본과 참조를 보존한다. |
+| Rust·SQLite·관리 파일 | Rust가 데스크톱의 서버 API 통신을 담당한다. SQLite는 기록·초안·태그·스타일·이야기 Markdown·전체 버전과 관리 파일 참조를 소유한다. 사진과 생성 이미지는 별도 암호화 파일이다. Rust가 보관함 접근·키·파일·DB 작업을 수행한다. | 영속본과 유효한 참조를 다시 읽을 수 있는 상태에서 성공한다. 실패 시 마지막 정상본과 참조를 보존한다. |
 | OS 보안 저장소 | 장치의 저장 키를 관리한다. 기본은 앱의 자동 복호화이며 선택 잠금은 복호화 자료와 탐색에 대한 앱 접근을 차단한다. | 키 접근에 실패하면 기존 저장소를 유지하고 초기화 실패를 전달한다. OS별 호출은 Rust의 플랫폼 어댑터로 격리한다. |
 | API·PostgreSQL | 서버는 계정·초대·관리 권한·작업 소유권과 상태·한도·사용량·허용 운영 데이터를 소유한다. 승인 입력과 생성 결과는 작업에 연결된 임시 데이터다. | 내구성 있게 접수하고 조회 식별을 반환한다. 접수와 큐 인계가 어긋나지 않는 방식은 S08·S09에서 검증한다. 임시 콘텐츠 배치·보호·정리 방식은 Q-07·Q-08·Q-09에서 결정한다. |
 | 작업 큐·워커 | 큐가 접수된 일을 실행에 전달한다. 워커가 서버 상태를 확인해 승인 입력과 모델로 실행하고 결과를 기록한다. 큐에는 최소 식별 정보만 전달하는 방식을 우선 시험한다. | 결합 출력은 완결 시 성공이다. 일시 실패는 같은 작업 내 제한 재시도, 최종 실패·취소는 상태와 정리 조건을 서버에 반영한다. |
@@ -46,7 +60,7 @@ DR-03~DR-09에 따라 빠른 기록과 넓게 쓰기는 같은 초안 ID를 사�
 
 ```mermaid
 sequenceDiagram
-    participant D as 데스크톱
+    participant D as 데스크톱 (서버 통신은 Rust)
     participant A as API·작업 저장소
     participant W as 큐·워커
     participant P as AI 제공자

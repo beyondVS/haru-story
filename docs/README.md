@@ -13,7 +13,7 @@
 | 사용자·제품 목표·장기 방향 | [01 제품 개요](01-product/overview.md) |
 | MVP-BL-001, 우선순위, 인수 기준, ID별 개정 | [02 요구사항](02-definition/requirements/requirements.md) |
 | DR-01~DR-16 및 VS-01 | [공통 업무 규칙](02-definition/requirements/domain-rules.md) |
-| 시스템 경계, 저장·권한, 기술 검증 | [공통 아키텍처](02-definition/design/architecture.md) |
+| 시스템 경계, 저장·권한, 기술 검증 | [공통 아키텍처](02-definition/design/architecture.md) · [데스크톱 서버 API 호출](02-definition/design/architecture.md#데스크톱-서버-api-호출-개정-2) |
 | 현행 시안 19개, 화면별 적용 기준, Design Lab과 스타일 | [UI 기준](02-definition/design/ui/README.md) |
 | 개발 절차, 협업, 작업 ID, 마일스톤·검증 | [03 실행 계획](03-development/plan.md) |
 | F01~F29의 범위·완료 조건과 요구사항 추적 | [백로그](03-development/backlog.md) |
