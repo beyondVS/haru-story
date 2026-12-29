@@ -14,7 +14,7 @@
 
 클라이언트의 업무 규칙과 사용 사례는 `src/domain`과 `src/application`에, Rust 연동은 `src/adapters/tauri`에 추가합니다. 백엔드의 업무 규칙, 사용 사례, 외부 시스템 연동은 각각 `domain`, `application`, `infrastructure`에 둡니다. DB 마이그레이션은 `services/backend/migrations`에 둡니다.
 
-데스크톱 클라이언트의 [서버 API 호출](docs/02-definition/design/architecture.md#데스크톱-서버-api-호출-개정-2)은 Rust에서만 수행합니다. Vue/TypeScript에서는 `src/adapters/tauri`를 통해 Tauri 명령을 호출합니다. 관리자 웹은 브라우저에서 API를 직접 호출합니다.
+새로 개발하는 데스크톱 기능의 [서버 API 호출](docs/02-definition/design/architecture.md#데스크톱-서버-api-호출-개정-2)은 Rust에서만 수행합니다. Vue/TypeScript에서는 `src/adapters/tauri`를 통해 Tauri 명령을 호출합니다. 관리자 웹은 브라우저에서 API를 직접 호출합니다.
 
 문서 배치와 작업 지침은 저장소의 문서 목차에서 찾을 수 있습니다. [프로젝트 문서 목차](docs/README.md)
 
@@ -40,7 +40,7 @@ API에 연결하려면 먼저 백엔드를 실행하고, 확인할 앱을 별도
 
 두 Vite 개발 서버는 `/graphql`을 로컬 백엔드로 프록시합니다. 빌드한 데스크톱 앱의 기본 GraphQL URL은 `http://127.0.0.1:8000/graphql`입니다. 다른 API 호스트를 사용할 때는 Vite 빌드 환경의 `VITE_GRAPHQL_URL`에 URL을 지정하고 Tauri CSP의 `connect-src` 및 서버 CORS 정책을 확인합니다.
 
-> 데스크톱의 [기존 상태 조회 코드](apps/client/src/api/client.ts)는 WebView에서 서버를 직접 호출하므로 Rust로 전환할 대상입니다. 위 `VITE_GRAPHQL_URL` 설정은 기존 동작을 재현할 때만 사용합니다. 새 API는 Rust에서 호출합니다.
+> 위 `VITE_GRAPHQL_URL`은 프로젝트 초기 설정 때 만든 [임시 상태 조회 코드](apps/client/src/api/client.ts)에서 사용합니다. 이 코드는 새 기능에 적용하는 Rust 호출 규약에서 제외합니다.
 
 ## PostgreSQL 통합 검사
 

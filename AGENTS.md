@@ -279,7 +279,7 @@
 
 ## 데스크톱 서버 API 호출
 
-`apps/client`의 모든 서버 API 호출은 Rust에서만 수행한다. Vue/TypeScript는 `src/adapters/tauri`를 통해 업무 단위의 Tauri 명령을 호출한다. 기존 `fetchServiceStatus`처럼 서버를 직접 호출하는 코드를 추가하거나 확장하지 않는다. 관리자 웹(`services/admin`)은 적용 대상에서 제외한다. [공통 아키텍처 D-098](docs/02-definition/design/architecture.md#데스크톱-서버-api-호출-개정-2)
+`apps/client`에서 새로 개발하는 기능의 서버 API 호출은 Rust에서만 수행한다. Vue/TypeScript는 `src/adapters/tauri`를 통해 업무 단위의 Tauri 명령을 호출한다. 초기 연결 확인용 `fetchServiceStatus`를 새 기능의 구현 예시로 사용하지 않는다. 관리자 웹(`services/admin`)은 적용 대상에서 제외한다. [공통 아키텍처 D-098](docs/02-definition/design/architecture.md#데스크톱-서버-api-호출-개정-2)
 
 ## 저장소 경로 표기
 
