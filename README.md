@@ -58,9 +58,15 @@ Tauri 실행과 제품 빌드는 실제 IPC를 사용합니다. F05 명령을 �
 
 데스크톱 앱을 실행하려면 rustup과 OS별 선행 도구를 설치합니다. Windows는 MSVC C++ Build Tools와 WebView2, macOS는 Xcode Command Line Tools를 사용합니다. `dev:client:desktop`이 포트 1420에서 Vite를 시작하므로 별도로 실행한 `dev:client:desktop-front`는 먼저 종료합니다. [Tauri 개발 환경](https://v2.tauri.app/start/prerequisites/)
 
+### Windows 로컬 저장소 개발 환경
+
+Windows에서 로컬 저장소를 테스트하거나 데스크톱 앱을 빌드할 때는 SQLCipher가 사용하는 OpenSSL을 컴파일할 네이티브 Perl이 필요합니다. [Strawberry Perl 준비 절차](tooling/spikes/storage-key/README.md#windows-x64--strawberry-perl-준비)에 따라 `OPENSSL_SRC_PERL`을 설정하고 같은 PowerShell에서 [Windows 저장 검사](docs/03-development/features/f05-f07-local-diary/scenarios.md#windows-저장-검사)를 실행합니다.
+
+### GraphQL 연결 설정
+
 두 Vite 개발 서버는 `/graphql`을 로컬 백엔드로 프록시합니다. 클라이언트의 GraphQL 모듈이 사용하는 기본 제품 URL은 `http://127.0.0.1:8000/graphql`입니다. 다른 API 호스트를 사용할 때는 Vite 빌드 환경의 `VITE_GRAPHQL_URL`에 URL을 지정하고 Tauri CSP의 `connect-src` 및 서버 CORS 정책을 확인합니다.
 
-> 위 `VITE_GRAPHQL_URL`은 프로젝트 초기 설정 때 만든 [임시 상태 조회 코드](apps/client/src/api/client.ts)에서 사용합니다. 이 코드는 새 기능에 적용하는 Rust 호출 규약에서 제외합니다.
+> `VITE_GRAPHQL_URL`은 프로젝트 초기 설정 때 만든 [임시 상태 조회 코드](apps/client/src/api/client.ts)에서 사용합니다. 이 코드는 새 기능에 적용하는 Rust 호출 규약에서 제외합니다. 로컬 보관함 초기화와 일기 저장·조회는 Tauri IPC를 사용하며 백엔드 서버 연결 없이 동작합니다.
 
 ## PostgreSQL 통합 검사
 

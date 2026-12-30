@@ -63,7 +63,76 @@
 3. 같은 제품 SHA를 macOS와 Windows에서 설치·실행한다. 네트워크와 백엔드 없이 F05-01~06을 확인한다. 사용한 키 저장소 구현과 권한 시험 방법, 관리 파일 읽기와 재조회 결과를 적는다. 실행 종료 복구와 기기 전원 손실 시험은 관찰 범위를 구분해 기록한다.
 4. F06은 양 OS에서 초기화 오류 안내와 후속 조치를, F07은 재실행 후 홈에서 계속 편집·편집본 삭제와 조회 재시도를 관찰한다. F08은 첨부 파일 읽기 오류 표시와 실제 사진의 관리 사본 재열람을 연결한다.
 
+### Windows 저장 검사
+
+저장소 루트에서 [로컬 실행 준비](../../../../README.md#로컬-실행)를 마치고 같은 PowerShell에서 실행한다. `git rev-parse HEAD`와 `git status --short`로 기준 커밋과 추가 변경을 기록한다. 각 명령의 종료 코드가 0인지 확인한다.
+
+```powershell
+npm run format:check:client:desktop-front
+npm run lint:client:desktop-front
+npm run typecheck:client:desktop-front
+$manifest = 'apps/client/src-tauri/Cargo.toml'
+cargo fmt --manifest-path $manifest --check
+cargo check --locked --manifest-path $manifest
+cargo clippy --locked --manifest-path $manifest --all-targets -- -D warnings
+cargo test --locked --manifest-path $manifest
+npm run build:client:desktop
+```
+
+1. 기본 검사에서 `publish_preserves_existing_directory_and_stage`가 빈 폴더와 기존 DB 모두에 대해 공개 충돌을 거부하고 임시 DB를 보존하는지 확인한다. `locked_database_preserves_records_and_allows_retry`는 한글·공백 경로에서 Windows 파일 공유를 차단한다. 초기화 실패 중에는 조회할 수 없어야 하며 잠금 해제 후 DB와 시험 키가 그대로이고 같은 ID로 원문을 읽어야 한다.
+2. 실제 Windows Credential Manager 검사는 아래 명령으로 별도 실행한다. 실행마다 임시 보관함과 고유한 `org.harustory.test.` 접두사의 시험 항목을 쓴다. 자식의 저장, 부모의 재조회, 시험 항목 삭제와 부재 확인까지 통과해야 S03 결과로 인정한다. `vault_process`는 부모 시험이 호출하는 보조 프로세스다.
+
+```powershell
+cargo test --locked --manifest-path $manifest --lib -- tests::system_key_restart --exact --ignored
+```
+
+3. OpenSSL 구성 중 `perl`을 찾지 못하면 현재 세션에서 `& $env:OPENSSL_SRC_PERL -V:archname` 결과가 `MSWin32`로 시작하는지 확인한다. 저장소 이동 후 Tauri 버전 충돌이 나면 `npm ls @tauri-apps/api`에서 미리보기 의존성이 `extraneous`로 표시되는지 확인하고 루트에서 `npm ci`로 워크스페이스 링크를 재생성한다. 저장 검사 실패 시에는 실패한 단계와 오류 코드를 남기고 기존 보관함을 초기화하지 않는다.
+4. 실행 파일 빌드와 저장 검사가 모두 통과하면 Windows 저장 계층 결과를 기록한다. 실제 Vue 화면의 오프라인 작성·재실행과 한글 입력은 화면 연결 후 [첫 통합 검사](#첫-통합-검사)에서 같은 제품 SHA로 양 OS를 대조한다.
+
 ## 현재 검증 기록
+
+### 2026-12-29 Windows · 첫 본문 저장과 재실행
+
+`feature/m2-vs01-local-storage`의 `e77a18815d016df4cb3f57f1d0c8aefdf48d712c`에 아래 Windows 테스트 보완을 적용한 작업 트리에서 [Windows 저장 검사](#windows-저장-검사)를 실행했다. Windows 11 25H2 x64(26200.10251), Rust·Cargo 1.100.0 MSVC, Tauri 2.12.7, SQLCipher 4.20.0, WebView2 159.0.4402.78, Node 24.12.0, npm 11.19.1을 사용했다.
+
+- 처음에는 라이브러리 테스트가 `0xc0000139`로 시작하지 못했다. 테스트 실행 파일의 사본에 Tauri의 Common Controls v6 매니페스트를 넣자 실행됐다. [빌드 설정](../../../../apps/client/src-tauri/build.rs)과 [테스트](../../../../apps/client/src-tauri/src/tests.rs)에서 MSVC 테스트가 Tauri의 `resource.lib`를 연결하도록 했다.
+- 파일 누락 시험에서 DB 이동이 Windows 공유 위반(오류 32)으로 실패했다. 테스트 클라이언트가 종료될 때 [시험용 DB 연결](../../../../apps/client/src-tauri/src/vault.rs)을 닫아 이동·복구 후 재조회까지 확인했다.
+
+| 범위 | 실행 및 관찰 |
+| --- | --- |
+| 품질 검사 | 클라이언트 서식·린트·타입, Rust 서식·컴파일·Clippy 통과. `cargo test --locked`는 15건 통과, 0건 실패, 2건 기본 실행 제외. 제외된 `vault_process`는 부모 시험이 호출했고 `system_key_restart`는 별도로 통과했다. |
+| F05-01·06·07 본문 | Tauri 테스트 런타임과 임시 경로에서 실제 네 명령과 SQLCipher를 사용했다. 한글·줄바꿈, 동일 요청 한 건, 같은 날 다른 ID 두 건, 쓰기 실패·재시도와 커밋 전후 프로세스 종료 결과가 일치했다. DB·롤백 저널에 합성 평문 표식이 없었다. 별도 SQLite 3.53.1로 DB 사본을 읽기 전용으로 열어 본문을 조회하면 `SQLITE_NOTADB`가 반환됐고 정상 키로 새 프로세스에서 원문을 읽었다. |
+| F05-02·08·09 보존 | 키 오류·파일 누락과 키 저장 전후 중단 시 기존 자료 보존을 확인했다. `MoveFileW` 공개 충돌 시 빈 폴더·기존 DB와 임시 DB가 유지됐다. 한글·공백 경로에서 DB를 독점 개방하면 `VAULT_IO_FAILED`, 상세 조회는 `VAULT_NOT_READY`였다. 해제 후 DB·시험 키 바이트가 같았고 초기화 재시도와 원문 조회가 성공했다. |
+| S03 | Windows Credential Manager에 자식 프로세스가 시험 키를 만들고 합성 일기를 저장했다. 부모가 같은 키로 다시 열어 `hasRecords` 및 ID·본문·기록일·최초 작성 시각을 대조하고 시험 키 삭제 후 부재를 확인했다. |
+| 제품 빌드·기동 | `npm run build:client:desktop` 종료 코드 0. 임시 WebView2 프로필로 릴리스 실행 파일을 시작해 ‘하루 이야기’ 창의 응답과 WebView2 자식 프로세스를 확인하고 정상 종료했다(코드 0). OpenSSL 디버그 심볼 누락 경고 `LNK4099`와 기존 앱 식별자 `.app` 경고가 남았다. |
+
+현재 브랜치의 Vue 화면에는 저장 명령이 연결되지 않았다. 양 OS 동일 제품 SHA에서 기본 앱 경로, 실제 화면의 연결·차단 환경별 작성과 재실행, 한글 IME와 수정 실패 복구는 공동 검증으로 남는다. 설치 패키지, 별도 OS 계정, 보관함 공개 직전·직후 강제 종료, 전원 손실과 관리 파일은 이번 결과에 포함하지 않는다.
+
+### 2026-12-29 개발자 A · 지원 OS 제한과 보관함 공개
+
+`10292de` 이후의 변경을 macOS arm64에서 확인했다.
+
+- `cargo check --locked --all-targets --target <대상>`에서 `x86_64-unknown-linux-gnu`와 `x86_64-unknown-freebsd` 모두 대상 OS와 지원 OS 안내를 출력하고 빌드를 중단했다.
+- macOS에서 `cargo fmt --check`, `cargo check --locked`, Clippy 경고 오류 처리, `cargo test --locked`(14건 통과, 2건 개별 실행 대상), `npm run build:client:desktop`이 통과했다. `publish_preserves_existing_directory_and_stage`는 빈 보관함과 기존 DB가 있는 보관함 모두 공개 충돌 시 교체되지 않고 임시 DB도 유지됨을 확인한다.
+- Windows MSVC 대상의 키 관리와 보관함 공개 코드 및 충돌 시험을 별도 구성에서 타입 검사했다. Windows 제품 전체 빌드와 실제 파일시스템에서의 충돌 시험은 남아 있다.
+
+### 2026-12-29 개발자 A · 첫 본문 저장
+
+기준은 `feature/m2-vs01-local-storage`의 `7559c39` 위 미커밋 변경이다. macOS 26.6.2 arm64, Cargo 1.100.1, Tauri 2.12.7, SQLCipher 4.20.0, Node 24.23.0, npm 11.21.3에서 확인했다. [제품 구현](spec.md#첫-본문-구현)과 [저장 테스트](../../../../apps/client/src-tauri/src/tests.rs)를 사용했다.
+
+| 범위 | 실행 및 관찰 |
+| --- | --- |
+| Rust 품질 | `apps/client/src-tauri/`에서 `cargo fmt --check`, `cargo check --locked`, `cargo clippy --locked --all-targets -- -D warnings`, `cargo test --locked` 통과. 기본 13건 통과. 개별 실행 대상 2건 중 자식 프로세스는 부모 시험이 실행하며 실제 OS 키 검사는 별도로 분리했다. |
+| F05-01·06 본문 | Tauri 테스트 런타임에서 앱 로컬 경로를 임시 폴더로 지정했다. OS 키는 대역, 네 명령과 SQLCipher는 제품 코드를 사용했다. 새 프로세스에서 한글·줄바꿈·첫 줄·ID·기록일·작성 시각 일치, 동일 요청 한 건, 같은 날짜 다른 ID 두 건을 확인했다. 커밋 전 강제 종료는 신규 ID 부재, 커밋 후 응답 전 종료는 같은 ID와 본문 재조회로 확인했다. |
+| F05-02·07·08·09 본문 | 키 누락·거부·오키, DB·관리 디렉터리 누락, 중단 흔적, 암호문 변조와 미지원 스키마에서 기존 자료를 교체하지 않았다. 키 저장 직전·직후 프로세스 종료 시 남은 초기화 자료를 보존했다. 스키마 버전 쓰기 실패 시 테이블과 제품 식별값이 함께 롤백됐다. DB·롤백 저널에서 합성 본문·메타데이터 평문이 검출되지 않았다. 별도로 macOS 기본 `sqlite3 -readonly`가 암호화 DB 읽기를 거부했고 새 제품 시험 프로세스는 같은 기록을 읽었다. |
+| 쓰기와 조회 실패 | INSERT 및 COMMIT을 각각 실패시켜 롤백과 동일 ID 재시도를 확인했다. 커밋 후 SELECT만 차단하면 `SAVE_OUTCOME_UNKNOWN`, 차단 해제 후 원문이 유지됐다. 목록·상세 읽기 실패는 정상 빈 결과와 구별했다. |
+| S03 · macOS Keychain | **통과.** 사용자 제공 터미널 로그에서 `cargo test --locked --manifest-path apps/client/src-tauri/Cargo.toml --lib -- tests::system_key_restart --exact --ignored`의 자식·부모 프로세스가 모두 성공했다. 자식이 실행별 시험 키를 기본 Keychain에 만들고 임시 보관함에 합성 일기를 저장했다. 자식 종료 후 부모가 같은 키로 SQLCipher DB를 다시 열어 `hasRecords`와 ID·본문·기록일·최초 작성 시각의 일치를 확인하고 시험 키 정리 후 부재를 확인했다. 앞선 제한 환경에서는 키 생성이 인증 오류 `-60008`로 실패했다. |
+| 제품 빌드·기동 | 루트에서 `npm run build:client:desktop` 통과. arm64 실행 파일에 SQLCipher 키 API가 링크됐다. 기존 앱 식별자의 `.app` 접미사 경고가 있다. 제한 환경에서는 직접 기동 후 macOS 서비스 연결 오류가 관찰됐고 별도 시험 앱의 WebView 응답이 없었다. 개발 서버의 포트 1420 열기도 거부됐다(`EPERM`). |
+| macOS 개발 앱 실행 | 사용자 제공 터미널 로그에서 Node 24로 `npm run dev:client:desktop` 실행 시 Vite 8.3.8이 1420 포트에서 준비되고 `target/debug/haru-story`가 실행됐다. 기존 홈의 GraphQL 서버 상태 조회는 `127.0.0.1:8000` 연결 거부(`ECONNREFUSED`)로 실패했다. 이 조회는 로컬 보관함을 호출하지 않는다. 창 표시와 실제 WebView 저장·조회는 이 로그만으로 확인할 수 없다. |
+
+Windows Credential Manager 연동과 양 OS 동일 제품 SHA의 기본 앱 데이터 경로·실제 WebView·B의 Vue 화면을 통한 공동 검증은 남아 있다. 보관함 공개 직전·직후의 강제 종료, 전원 손실, S07 관리 파일, REC-03 자동 저장·복구와 기존 기록 수정 인수는 이번 결과에 포함하지 않는다.
+
+### F05 초안 당시 기록
 
 아래는 F05 초안 작성 시점의 관찰과 대기 사유다. 후속 Spike는 [OS별 기록](../../../../tooling/spikes/storage-key/README.md#verification-results)에 있다. 현재 착수·완료 구분은 [공동 계약의 적용 조건](spec.md#범위와-착수-근거)을 따른다.
 
